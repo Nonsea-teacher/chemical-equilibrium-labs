@@ -697,25 +697,98 @@ body.presenter .hud { display: none; }
 <section class="slide" data-title="🔒" aria-hidden="true"></section>
 
 <!-- 2.6 · Fe lab intro -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="การทดลอง Fe³⁺ กับ Fe²⁺">
+  <span class="kicker">การทดลอง</span>
+  <h2 class="title">ภาวะสมดุลระหว่าง Fe<sup style="font-size:.5em">3+</sup> และ Fe<sup style="font-size:.5em">2+</sup></h2>
+  <div class="row mt-m" style="align-items:stretch;gap:50px">
+    <div class="sketch tilt-l" style="flex:1">
+      <h3 style="font-size:44px">ตอนที่ 1 · เริ่มจาก Fe<sup>3+</sup> + I<sup>−</sup></h3>
+      <ul class="mt-s" style="padding-left:1.1em;margin:0">
+        <li style="font-size:34px">Fe(NO<sub>3</sub>)<sub>3</sub> 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">KI 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">K<sub>3</sub>Fe(CN)<sub>6</sub> 0.5 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">น้ำแป้งสุก</li>
+        <li style="font-size:34px">NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup></li>
+      </ul>
+    </div>
+    <div class="sketch tilt-r" style="flex:1">
+      <h3 style="font-size:44px">ตอนที่ 2 · เริ่มจาก Fe<sup>2+</sup> + I<sub>2</sub></h3>
+      <ul class="mt-s" style="padding-left:1.1em;margin:0">
+        <li style="font-size:34px">(NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">สารละลายไอโอดีนในเอทานอล</li>
+        <li style="font-size:34px">NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <!-- 2.6a · what we are proving, and how each species is detected -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="เราจะพิสูจน์อะไร">
+  <span class="kicker">ก่อนทดลอง</span>
+  <h2 class="title">เราจะพิสูจน์อะไร?</h2>
+  <div class="eqgrid" data-step="1" style="grid-template-columns:repeat(3, auto);margin-top:6px">
+    <span class="chem">2Fe<sup>3+</sup>(aq) + 2I<sup>−</sup>(aq)</span>
+    <svg viewBox="0 0 220 150" style="width:200px;height:136px;overflow:visible">
+      <text x="110" y="30" text-anchor="middle" font-family="Sriracha" font-size="40" fill="var(--teal-ink)">?</text>
+      <path d="M14 62 H204 M204 62 l-26 -18" stroke="var(--teal-ink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M206 90 H16 M16 90 l26 18" stroke="var(--pink-ink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <text x="110" y="148" text-anchor="middle" font-family="Sriracha" font-size="40" fill="var(--pink-ink)">?</text>
+    </svg>
+    <span class="chem">2Fe<sup>2+</sup>(aq) + I<sub>2</sub>(aq)</span>
+  </div>
+  <div class="row mt-s" style="gap:44px;align-items:stretch">
+    <div class="sketch grow tilt-l proofbox" data-step="2">
+      <h3 style="color:var(--teal-ink)">ตอนที่ 1 · ไปข้างหน้า</h3>
+      <p class="from">เริ่มจาก Fe<sup>3+</sup> + I<sup>−</sup> แล้วตรวจว่า…</p>
+      <div class="check" data-step="3"><span class="swatch" style="background:var(--prussian)"></span><p>ตรวจ <span class="blank teal" data-n="53" data-step="4">Fe<sup>2+</sup></span> ด้วย K<sub>3</sub>Fe(CN)<sub>6</sub> <span class="en">→ ตะกอนน้ำเงินเข้ม</span></p></div>
+      <div class="check" data-step="5"><span class="swatch" style="background:var(--starch)"></span><p>ตรวจ <span class="blank teal" data-n="54" data-step="6">I<sub>2</sub></span> ด้วย น้ำแป้งสุก <span class="en">→ สีน้ำเงินเข้ม</span></p></div>
+      <div class="check" data-step="7"><span class="swatch" style="background:var(--fescn)"></span><p>ตรวจ <span class="blank pink" data-n="55" data-step="8">Fe<sup>3+</sup></span> ด้วย NH<sub>4</sub>SCN <span class="en">→ สีแดง</span></p></div>
+    </div>
+    <div class="sketch grow tilt-r proofbox" data-step="9">
+      <h3 style="color:var(--pink-ink)">ตอนที่ 2 · ย้อนกลับ</h3>
+      <p class="from">เริ่มจาก Fe<sup>2+</sup> + I<sub>2</sub> แล้วตรวจว่า…</p>
+      <div class="check" data-step="10"><span class="swatch" style="background:var(--fescn)"></span><p>ตรวจ Fe<sup>3+</sup> ด้วย NH<sub>4</sub>SCN <span class="en">→ สีแดง</span></p></div>
+    </div>
+  </div>
+</section>
 
 <!-- 2.7 · procedure part 1 -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="ขั้นตอน ตอนที่ 1">
+  <span class="kicker">การทดลอง ตอนที่ 1</span>
+  <h2 class="title">ขั้นตอน</h2>
+  <div class="proc">
+    <div class="proc-row" data-step="1"><div class="proc-fig" data-fig="p1-1"></div><span class="pnum">1</span><p>ใส่ Fe(NO<sub>3</sub>)<sub>3</sub> และ KI (0.05 mol/dm<sup>3</sup>) ลงในหลอดเล็ก 2 หลอด หลอดละชนิด ชนิดละ 5 หยด เก็บไว้เทียบสี</p></div>
+    <div class="proc-row" data-step="2"><div class="proc-fig" data-fig="p1-2"></div><span class="pnum">2</span><p>หลอดเล็ก 4 หลอด ใส่ Fe(NO<sub>3</sub>)<sub>3</sub> หลอดละ 5 หยด แล้วใส่ KI หลอดละ 10 หยด ปิดจุก เขย่าเบา ๆ ตั้งไว้จนไม่เปลี่ยนแปลง เทียบสีกับข้อ 1</p></div>
+    <div class="proc-row" data-step="3"><div class="proc-fig" data-fig="p1-3"></div><span class="pnum">3</span><p>หลอด 1 เก็บไว้เทียบสี · หลอด 2 เติม <span class="blank" data-n="36" data-step="3">K<sub>3</sub>Fe(CN)<sub>6</sub></span> · หลอด 3 เติม <span class="blank" data-n="37" data-step="4">น้ำแป้งสุก</span> · หลอด 4 เติม <span class="blank" data-n="38" data-step="5">NH<sub>4</sub>SCN</span> หลอดละ 2 หยด</p></div>
+    <div class="proc-row" data-step="6"><div class="proc-fig" data-fig="p1-4"></div><span class="pnum">4</span><p>สังเกตและเปรียบเทียบสีของหลอด 2–4 กับหลอด 1 แล้วบันทึกผล</p></div>
+  </div>
+</section>
 
 <!-- 2.8 · virtual lab part 1 -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="แล็บจำลอง ตอนที่ 1" data-lab="fe1">
+  <span class="kicker" style="margin-bottom:0">แล็บจำลอง ตอนที่ 1 · กดหลอดเพื่อเลือก · กดขวดเพื่อหยด 1 หยด</span>
+  <div class="lab interactive" id="fe1"></div>
+</section>
 
 <!-- 2.9 · results part 1 -->
 <section class="slide" data-title="🔒" aria-hidden="true"></section>
 
 <!-- 2.10 · procedure part 2 -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="ขั้นตอน ตอนที่ 2">
+  <span class="kicker">การทดลอง ตอนที่ 2</span>
+  <h2 class="title">ขั้นตอน</h2>
+  <div class="proc">
+    <div class="proc-row" data-step="1"><div class="proc-fig" data-fig="p2-1"></div><span class="pnum">1</span><p>ใส่ (NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 0.05 mol/dm<sup>3</sup> และไอโอดีนในเอทานอล ลงในหลอดเล็ก 2 หลอด หลอดละชนิด ชนิดละ 5 หยด เก็บไว้เทียบสี</p></div>
+    <div class="proc-row" data-step="2"><div class="proc-fig" data-fig="p2-2"></div><span class="pnum">2</span><p>หลอดเล็กอีก 1 หลอด ใส่ (NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 10 หยด แล้วเติมไอโอดีนในเอทานอล 5 หยด ปิดจุก เขย่าเบา ๆ เทียบสีกับข้อ 1</p></div>
+    <div class="proc-row" data-step="3"><div class="proc-fig" data-fig="p2-3"></div><span class="pnum">3</span><p>เติม NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup> 2 หยด ลงในสารจากข้อ 2 สังเกตการเปลี่ยนแปลงแล้วบันทึกผล</p></div>
+  </div>
+</section>
 
 <!-- 2.11 · virtual lab part 2 -->
-<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<section class="slide" data-title="แล็บจำลอง ตอนที่ 2" data-lab="fe2">
+  <span class="kicker" style="margin-bottom:0">แล็บจำลอง ตอนที่ 2 · กดหลอดเพื่อเลือก · กดขวดเพื่อหยด 1 หยด</span>
+  <div class="lab interactive" id="fe2"></div>
+</section>
 
 <!-- 2.12 · results part 2 -->
 <section class="slide" data-title="🔒" aria-hidden="true"></section>
