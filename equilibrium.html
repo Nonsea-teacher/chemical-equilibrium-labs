@@ -1,0 +1,2369 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สมดุลเคมี · สไลด์ครู</title>
+<!--
+THESIS: The teacher's own marker notebook, projected: every concept is drawn on as it is explained, and every blank the student fills is a numbered highlighter swipe. Refuses the white-bullet report slide.
+OWN-WORLD: cream zine paper with dot grain (dim-room mode: dark slate paper, chalk-white ink); black marker ink; highlighter yellow / pink / teal; chemistry carries its real colours only where substances are (Cu²⁺ blue, CuCl₄²⁻ yellow-green, Cl green, O red). Sriracha marker headings, Bai Jamjuree body. Sketch-bordered boxes with offset ink shadows, doodle arrows that draw on.
+STORY: students see the change happen (ash, vapour, colour), name it, then write it in the numbered blank.
+FIRST VIEWPORT: marker title across the top, flask mascot right, unit label highlighted.
+FORM: hand-drawn zine explainer (challenger hand-drawn-zine-explainer), stepped panels; seed 176b3d8a.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+@font-face { font-family: "Sriracha"; src: local("Sriracha"), url("fonts/Sriracha-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Bai Jamjuree"; font-weight: 400; src: local("Bai Jamjuree"), url("fonts/BaiJamjuree-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Bai Jamjuree"; font-weight: 500; src: local("Bai Jamjuree Medium"), url("fonts/BaiJamjuree-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Bai Jamjuree"; font-weight: 600; src: local("Bai Jamjuree SemiBold"), url("fonts/BaiJamjuree-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Bai Jamjuree"; font-weight: 700; src: local("Bai Jamjuree Bold"), url("fonts/BaiJamjuree-Bold.ttf") format("truetype"); }
+
+:root {
+  --paper: #fff8e8;
+  --paper-dot: rgba(40, 30, 10, .09);
+  --desk: #2a2622;
+  --ink: #161412;
+  --ink-soft: #5b544a;
+  --rule: #1614121f;
+  --hl-yellow: #ffe84d;
+  --hl-pink: #ff6fae;
+  --hl-teal: #2dd4bf;
+  --teal-ink: #0b7d70;
+  --pink-ink: #c8246e;
+  --on-hl: #161412;
+  /* highlighter band behind text: solid on paper; translucent in the dim room so light ink stays legible */
+  --band-y: var(--hl-yellow);
+  --band-t: var(--hl-teal);
+  --band-p: var(--hl-pink);
+  --on-band: var(--on-hl);
+  --box: #fffdf6;
+  --cu: #2b7fd6;
+  --cucl: #a8c934;
+  --cl: #36a852;
+  /* topic 2 substances (same in both rooms: they are the chemistry, not the UI) */
+  --fe3: #f1df8a; --fe3-cap: #e3b23c; --fe2: #e7f1d6; --fe2-cap: #9cc47a; --i2: #b06a12; --fcn: #e8c547;
+  --prussian: #1f3c88; --starch: #1a1d52; --starch-sol: #f2f2ee; --fescn: #b3161c; --no2: #c98a14; --clear: #eef5f8;
+  --o: #e2483d;
+  --h: #ffffff;
+  --shadow: #161412;
+  --font-hand: "Sriracha", "Bai Jamjuree", cursive;
+  --font-body: "Bai Jamjuree", "Leelawadee UI", "Tahoma", sans-serif;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+}
+:root[data-theme="dim"] {
+  --paper: #1f2630;
+  --paper-dot: rgba(255, 255, 255, .06);
+  --desk: #0d1014;
+  --ink: #f6f1e4;
+  --ink-soft: #b9b2a3;
+  --rule: #f6f1e424;
+  --teal-ink: #4fe3cf;
+  --pink-ink: #ff8cc0;
+  --box: #26303c;
+  --shadow: rgba(246, 241, 228, .38);
+  --h: #e9e9e9;
+  --band-y: rgba(255, 232, 77, .5);
+  --band-t: rgba(45, 212, 191, .5);
+  --band-p: rgba(255, 111, 174, .52);
+  --on-band: var(--ink);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--desk); overflow: hidden; }
+body { font-family: var(--font-body); color: var(--ink); -webkit-font-smoothing: antialiased; }
+
+.viewport { position: fixed; inset: 0; overflow: hidden; }
+.stage {
+  width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%;
+  transform-origin: center center;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--paper-dot) 1.6px, transparent 1.7px);
+  background-size: 22px 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+
+/* ---------- slides ---------- */
+.slide {
+  position: absolute; inset: 0; padding: 84px 120px 120px;
+  visibility: hidden; opacity: 0;
+  transform: translateX(60px) rotate(.4deg);
+  transition: opacity .5s var(--ease), transform .6s var(--ease), visibility 0s linear .6s;
+}
+.slide.active { visibility: visible; opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .6s var(--ease), visibility 0s; }
+.slide.before { transform: translateX(-60px) rotate(-.4deg); }
+
+h1, h2, h3, .hand { font-family: var(--font-hand); font-weight: 400; margin: 0; line-height: 1.25; }
+h2.title { font-size: 92px; letter-spacing: -.01em; display: inline-block; position: relative; padding-bottom: 6px; }
+h2.title::after {
+  content: ""; position: absolute; left: -6px; right: -10px; bottom: -4px; height: 12px;
+  background: var(--hl-teal); border-radius: 40% 60% 50% 45% / 60% 40% 60% 40%;
+  transform: rotate(-.6deg); z-index: -1; opacity: .9;
+}
+.kicker { font-family: var(--font-hand); font-size: 38px; color: var(--pink-ink); margin-bottom: 4px; display: block; }
+p, li { font-size: 46px; line-height: 1.55; margin: 0; }
+.lead { font-size: 50px; line-height: 1.6; max-width: 30ch; }
+.en { font-family: var(--font-body); font-weight: 500; color: var(--ink-soft); font-size: .78em; }
+sub, sup { font-size: .62em; line-height: 0; }
+.chem { font-family: var(--font-body); font-weight: 600; white-space: nowrap; }
+
+/* highlighter */
+.hl { background: linear-gradient(100deg, transparent 0 1%, var(--band-y) 2% 97%, transparent 99%) no-repeat 0 60% / 100% 78%; color: var(--on-band); padding: 0 .12em; border-radius: 4px; }
+.hl.pink { background-image: linear-gradient(100deg, transparent 0 1%, var(--band-p) 2% 97%, transparent 99%); }
+.hl.teal { background-image: linear-gradient(100deg, transparent 0 1%, var(--band-t) 2% 97%, transparent 99%); }
+
+/* sketch box */
+.sketch {
+  background: var(--box); border: 4px solid var(--ink);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 7px 8px 0 var(--shadow);
+  padding: 36px 46px;
+}
+.sketch.tilt-l { transform: rotate(-.7deg); }
+.sketch.tilt-r { transform: rotate(.6deg); }
+
+/* ---------- reveal steps ---------- */
+[data-step] { opacity: 0; transform: translateY(18px); transition: opacity .45s var(--ease), transform .55s var(--ease); }
+[data-step].shown { opacity: 1; transform: none; }
+[data-step].trigger { opacity: 1; transform: none; }
+
+/* numbered blanks: the whole sentence is visible from the start; clicking swipes a highlighter over the answer */
+.blank {
+  position: relative; display: inline-block; padding: 0 .18em; margin: 0 .08em;
+  line-height: 1.25;
+  color: var(--ink);
+  background: linear-gradient(100deg, transparent 0 1%, var(--band-y) 2% 97%, transparent 99%) no-repeat 0 62% / 0% 80%;
+  transition: color .3s ease .15s, background-size .55s var(--ease);
+}
+.blank[data-step] { opacity: 1; transform: none; }
+.blank.shown { color: var(--on-band); background-size: 100% 80%; }
+[data-open] .blank:not(.shown) { color: transparent; border-bottom: 3px dashed var(--ink-soft); }
+.blank.teal { background-image: linear-gradient(100deg, transparent 0 1%, var(--band-t) 2% 97%, transparent 99%); }
+.blank.pink { background-image: linear-gradient(100deg, transparent 0 1%, var(--band-p) 2% 97%, transparent 99%); }
+
+/* draw-on doodles */
+svg .draw { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 1s var(--ease), opacity .1s; }
+.shown svg .draw, svg.shown .draw, g.shown .draw, .slide.active svg.autodraw .draw { stroke-dashoffset: 0; opacity: 1; }
+svg .ink { stroke: var(--ink); }
+svg .inkfill { fill: var(--ink); }
+svg .paperfill { fill: var(--box); }
+
+/* ---------- mascot ---------- */
+.mascot { width: 210px; height: auto; }
+.shown .mascot, .mascot.happy { --happy: 1; }   /* custom property reaches the <use> clone */
+.bubble {
+  position: relative; font-family: var(--font-hand); font-size: 38px; line-height: 1.35;
+  background: var(--box); border: 4px solid var(--ink); padding: 18px 28px;
+  border-radius: 30px 40px 34px 26px / 28px 30px 40px 34px; box-shadow: 5px 6px 0 var(--shadow);
+}
+.bubble::after { content: ""; position: absolute; width: 26px; height: 26px; background: var(--box); border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink); transform: rotate(45deg); }
+.bubble.tail-right::after { right: -17px; top: 40%; transform: rotate(-45deg); }
+.bubble.tail-down::after { bottom: -17px; left: 60px; }
+
+/* ---------- layout helpers ---------- */
+.row { display: flex; gap: 56px; align-items: center; }
+.col { display: flex; flex-direction: column; gap: 30px; }
+.grow { flex: 1; }
+.mt-s { margin-top: 24px; } .mt-m { margin-top: 44px; } .mt-l { margin-top: 70px; }
+.center { text-align: center; }
+.note { font: 600 38px/1.5 var(--font-body); color: var(--teal-ink); }
+.arrow-label { font-family: var(--font-hand); font-size: 40px; }
+
+/* ---------- title slide ---------- */
+.cover { display: grid; grid-template-columns: 1fr 520px; height: 100%; align-items: center; }
+.cover h1 { font-size: 200px; line-height: 1.3; letter-spacing: -.02em; }
+.cover h1 .hl { padding: 0 .1em; }
+.cover .sub-en { font: 600 54px var(--font-body); color: var(--ink-soft); margin-top: 18px; letter-spacing: .02em; }
+.cover .unit { margin-top: 56px; font-family: var(--font-hand); font-size: 54px; }
+.cover .keys { position: absolute; left: 120px; bottom: 70px; font-size: 26px; color: var(--ink-soft); }
+.cover .keys b { font-family: var(--font-body); border: 2px solid var(--ink-soft); border-radius: 8px; padding: 0 10px; margin: 0 4px; }
+
+/* ---------- equation ---------- */
+.eq { display: flex; align-items: center; justify-content: center; gap: 26px; font: 700 84px var(--font-body); }
+.eq .arrow-svg { width: 200px; height: 90px; }
+.eq-big .chem { font-size: 110px; }
+
+/* procedure rows */
+.proc { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+.proc-row { display: grid; grid-template-columns: 370px 64px 1fr; align-items: center; gap: 22px; min-height: 136px; border-bottom: 3px dashed var(--rule); }
+.proc-row:last-child { border-bottom: 0; }
+.proc-row p { font-size: 36px; line-height: 1.45; }
+.proc-fig { display: flex; align-items: center; gap: 14px; }
+.proc-fig svg { width: 98px; height: 120px; flex: none; }
+.proc-what { font: 600 25px/1.35 var(--font-body); color: var(--ink-soft); }
+.pnum { width: 60px; height: 60px; display: grid; place-items: center; font: 700 32px/1 var(--font-body);
+  background: var(--hl-yellow); color: var(--on-hl); border: 4px solid var(--ink); border-radius: 50% 46% 52% 48%; }
+
+/* equation grid */
+.eqgrid { display: grid; grid-template-columns: repeat(5, auto); justify-content: center; column-gap: 30px; row-gap: 4px; align-items: center; justify-items: center; margin-top: 16px; }
+.eqgrid .pic { align-self: end; }
+.eqgrid .chem { font-size: 62px; font-weight: 700; }
+
+/* topic 2 */
+.chips { display: flex; gap: 18px; flex-wrap: wrap; }
+.chips .sketch { padding: 10px 26px; font: 600 36px var(--font-body); }
+.conds { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 50px; }
+.conds .sketch { display: flex; align-items: center; gap: 26px; padding: 30px 36px; }
+.conds p { font-size: 42px; }
+table.obs.obs-tight td { padding: 10px 24px; }
+table.obs.obs-tight .swatch { width: 56px; height: 56px; }
+@keyframes escape { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(40px, -330px); opacity: 0; } }
+.escape { animation: escape 3.4s linear infinite; }
+
+.sumrows { display: flex; flex-direction: column; gap: 14px; }
+.sumrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30px; align-items: center; padding: 16px 0; border-bottom: 3px dashed var(--rule); }
+.sumrow:last-child { border-bottom: 0; }
+.sumrow p { font-size: 36px; line-height: 1.5; }
+.sumrow .chem { font-size: 35px; font-weight: 700; white-space: nowrap; }
+.concl { display: grid; grid-template-columns: auto auto auto auto; justify-content: start; align-items: center; column-gap: 24px; row-gap: 16px; }
+.concl .tag { font: 400 38px var(--font-hand); }
+.concl .chem { font-size: 46px; font-weight: 700; }
+.concl .chem.big { font-size: 56px; }
+
+.proofbox { padding: 22px 32px; }
+.proofbox h3 { font-size: 42px; }
+.proofbox .from { font-size: 36px; margin: 6px 0 12px; }
+.check { display: flex; align-items: center; gap: 16px; padding: 6px 0; }
+.check .swatch { width: 52px; height: 52px; flex: none; }
+.check p { font-size: 38px; line-height: 1.45; }
+
+/* topic 3 */
+.dynwrap { width: 760px; }
+.dyn-status { display: inline-block; font: 600 30px var(--font-body); padding: 6px 18px; margin-bottom: 10px; border-radius: 12px; background: var(--rule); transition: background .4s; }
+.dyn-status.eq { background: var(--band-y); color: var(--on-band); }
+.syr-eq { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 6px; }
+.syr-eq .chem { font-size: 48px; font-weight: 700; }
+.syr-eq .swatch { width: 46px; height: 46px; }
+.syr-eq .en { font-size: 28px; margin-right: 26px; }
+.syr-ctl { display: flex; align-items: center; gap: 18px; margin: 10px 0 14px; }
+.syr-ctl .btn { font-size: 28px; padding: 8px 20px; }
+.syr-p { font: 600 28px var(--font-body); margin-left: auto; }
+@keyframes tmpSteam { 0% { transform: translateY(14px); opacity: 0; } 35% { opacity: .9; } 100% { transform: translateY(-30px); opacity: 0; } }
+@keyframes tmpBubble { 0% { transform: translateY(0); opacity: 0; } 12% { opacity: 1; } 100% { transform: translateY(-200px); opacity: 0; } }
+@keyframes tmpBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.tmp-steam path { animation: tmpSteam 2.4s ease-in infinite; }
+.tmp-bub circle { animation: tmpBubble 2s linear infinite; }
+.tmp-ice { animation: tmpBob 3s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tmp-steam path, .tmp-bub circle, .tmp-ice { animation: none; } }
+.dyn-low { display: flex; gap: 22px; margin-top: 12px; align-items: flex-start; }
+.dyn-side { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.dyn-count { display: flex; gap: 18px; font-size: 25px; white-space: nowrap; }
+.dyn-count span { display: inline-flex; align-items: center; gap: 8px; }
+.dyn-count i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ink); display: inline-block; }
+.dyn-count b { min-width: 2ch; display: inline-block; }
+.dyn-bar { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; font-size: 23px; }
+.dyn-bar div { height: 26px; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--box); }
+.dyn-bar i { display: block; height: 100%; width: 0; }
+.dyn-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 20px; color: var(--ink-soft); }
+.dyn-foot .btn { font-size: 20px; padding: 5px 14px; flex: none; }
+.cgraphs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.cgraphs figure { margin: 0; }
+.cgraphs svg { width: 100%; height: auto; display: block; }
+.blank.sym { font: 700 1.3em/1 var(--font-body); padding: 0 .3em; }
+.cgraphs figcaption { font-size: 32px; line-height: 1.5; text-align: center; margin-top: 4px; }
+
+/* topic 4 */
+table.obs.datat th, table.obs.datat td { text-align: center; }
+table.datat th.grp { border-bottom: 3px solid var(--ink); font-size: 34px; }
+table.datat .eqg { background: color-mix(in srgb, var(--hl-teal) 14%, transparent); }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font: 600 1em/1.2 var(--font-body); }
+.frac > span:first-child { border-bottom: 3px solid currentColor; padding: 0 .2em .12em; }
+.frac > span:last-child { padding: .3em .2em 0; }   /* room for Thai upper vowels and tone marks under the bar */
+.kc { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.kc-eq .chem { font-size: 56px; }
+.kc-formula { display: flex; align-items: center; gap: 24px; }
+.kc-formula .chem { font-size: 80px; }
+.frac.big { font-size: 72px; font-weight: 700; }
+.frac.big > span:first-child { border-bottom-width: 6px; }
+.coef { color: var(--pink-ink); }
+
+.gas { color: var(--teal-ink); }
+.kc-side { display: flex; flex-direction: column; gap: 46px; font: 600 30px var(--font-body); color: var(--ink-soft); }
+.gasbox { padding: 18px 34px; max-width: 1400px; margin-left: auto; margin-right: auto; }
+.gasbox p { font-size: 40px; }
+.gasbox p.en { font-size: 30px; }
+
+/* the (s) is struck out only once the answer box is revealed, so the slide does not give the hint away */
+.slide:has(.gasbox.shown) .solid { color: var(--pink-ink); text-decoration: line-through; text-decoration-thickness: 3px; }
+
+.kcards { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; }
+.kcard { padding: 22px 36px 26px; display: flex; flex-direction: column; gap: 12px; }
+.kcard h3 { font-size: 54px; }
+.kcard p { font-size: 36px; }
+.kfrac { font: 700 40px var(--font-body); text-align: center; }
+.kbars { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; align-items: center; font-size: 26px; }
+.kbars div { height: 30px; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--box); }
+.kbars i { display: block; height: 100%; }
+
+/* topic 5 */
+.krows { display: flex; flex-direction: column; }
+.krow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 30px; align-items: center; padding: 14px 0; border-bottom: 3px dashed var(--rule); }
+.krow .chem { font-size: 38px; font-weight: 700; white-space: normal; }
+.krow.sum { border-top: 4px solid var(--ink); border-bottom: 0; }
+.kx { font: 700 36px var(--font-body); white-space: nowrap; }   /* inline, so K and its subscript stay together */
+.kx .frac { margin-left: 10px; }
+.tagn { font: 400 30px var(--font-hand); color: var(--ink-soft); margin-right: 8px; }
+.kresult { font: 700 56px var(--font-body); text-align: center; margin-top: 18px; }
+.kresult .frac { font-size: 1em; }
+.kresult .blank { margin-left: 14px; }
+/* O₂ is struck out in (1) and (2) only once the sum line appears */
+.slide:has(.krow.sum.shown) .cancel { color: var(--pink-ink); text-decoration: line-through; text-decoration-thickness: 3px; }
+
+table.obs.ksum td { font-size: 42px; padding: 22px 24px; }
+table.obs.ksum td.kv { font: 700 50px var(--font-body); color: var(--teal-ink); }
+table.obs.ksum td.ex { font-size: 34px; color: var(--ink-soft); }
+table.obs.ksum.kshift td { font-size: 40px; padding: 12px 24px; }
+table.obs.ksum.kshift td.kv { font-size: 44px; }
+table.obs.qshift td { font-size: 38px; padding: 16px 18px; }
+table.obs.qshift td.chem { font-weight: 700; white-space: nowrap; }
+table.obs.qshift td.why { text-align: left; font-size: 33px; color: var(--ink-soft); }
+table.obs.qshift td.kv { font-weight: 700; white-space: nowrap; }
+table.obs.qshift.qtight td { padding: 8px 18px; }
+table.obs.tf td.tf-s { font-size: 30px; line-height: 1.35; color: var(--ink); }
+table.obs.tf td.kv { font-size: 40px; width: 150px; }
+table.obs.tf th { white-space: nowrap; }
+.excols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; }
+.exgrid { display: flex; flex-direction: column; gap: 10px; }
+.exgrid .exrow { gap: 16px; padding-bottom: 8px; }
+.exgrid .exrow p { font-size: 28px; line-height: 1.35; }
+.exgrid .pnum { width: 52px; height: 52px; font-size: 30px; }
+.insheet { font: 700 22px var(--font-body); color: var(--on-band); background: var(--band-t); border-radius: 8px; padding: 1px 10px; white-space: nowrap; }
+.rxlist { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 2px 60px; margin: 4px 0 8px 40px; font-size: 34px; }
+.rxlist .chem { font-size: 36px; }
+.hab-ctl { display: flex; align-items: center; gap: 12px; margin-top: 8px; font: 700 28px var(--font-body); }
+.hab-ctl > span:first-child { width: 120px; }
+.hab-ctl .btn { font-size: 26px; padding: 6px 16px; }
+.hab-ctl .btn.on { background: var(--hl-yellow); color: var(--on-hl); }
+.hab-read { padding: 16px 26px; }
+.hab-read p { font-size: 32px; margin-bottom: 8px; }
+.hab-read b { font-size: 44px; color: var(--teal-ink); }
+.hab-read .dyn-bar { grid-template-columns: 170px 1fr; margin-top: 8px; }
+.hab-read .dyn-bar span { font-size: 24px; white-space: nowrap; }
+.hab-q p { font-size: 29px; line-height: 1.4; }
+.hab-q .note { font-size: 28px; margin: 0 0 8px 28px; }
+.thinkgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+.thinkgrid .sketch { padding: 18px 30px; }
+.thinkgrid h3 { font-size: 42px; color: var(--teal-ink); }
+.thinkgrid p { font-size: 32px; }
+.thinkgrid .note { font-size: 32px; margin-top: 6px; }
+.shiftgrid { grid-template-columns: repeat(7, auto); column-gap: 26px; row-gap: 10px; }
+.shiftgrid .chem { font-size: 56px; }
+.chg { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 32px var(--font-body); }
+.chg svg { width: 44px; height: 72px; }
+.chg path { stroke: currentColor; stroke-width: 8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.chg.up { color: var(--teal-ink); } .chg.down { color: var(--pink-ink); }
+.shiftbar { display: flex; align-items: center; justify-content: center; gap: 26px; font: 700 44px var(--font-body); }
+.shiftbar svg { width: 420px; height: 60px; }
+
+/* stacked fraction inside an exponent, and a square root with its bar */
+.sfrac { display: inline-flex; flex-direction: column; align-items: center; font-size: .55em; line-height: 1; vertical-align: baseline; position: relative; top: -1.45em; margin-left: .06em; }
+.sfrac > span:first-child { border-bottom: 2px solid currentColor; padding: 0 .1em; }
+/* radical drawn as a stretchy SVG tick whose top meets the bar over the radicand */
+.root { display: inline-flex; align-items: stretch; vertical-align: -.2em; white-space: nowrap; }
+.rsign { width: .55em; height: auto; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.rad { border-top: .07em solid currentColor; padding: .04em .1em 0 .06em; line-height: 1.15; }
+
+/* topic 6 */
+.prob { padding: 20px 34px; }
+.prob p { font-size: 34px; line-height: 1.6; }
+.prob .chem { white-space: nowrap; }
+.calc { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 22px; font: 700 46px var(--font-body); }
+
+table.obs.ice td, table.obs.ice th { font-size: 36px; padding: 6px 20px; }
+table.obs.ice td:first-child { text-align: left; font-size: 32px; color: var(--ink-soft); }
+table.obs.ice .neg { color: var(--pink-ink); font-weight: 700; }
+table.obs.ice .pos { color: var(--teal-ink); font-weight: 700; }
+.ans { display: flex; flex-direction: column; gap: 26px; }
+.ans p { font: 600 44px/1.4 var(--font-body); }
+.ans .frac { margin: 0 .15em; }
+
+.conv { font: 600 34px/1.6 var(--font-body); margin-top: 34px; }   /* room above so inline fractions clear the tilted problem box */
+.conv .frac { margin: 0 .1em; }
+.iceg { margin-top: 6px; }
+.ice-tag { display: inline-block; font: 700 30px/1 var(--font-body); padding: 8px 16px; border: 3px solid var(--ink); border-radius: 12px 18px 10px 16px / 16px 10px 18px 12px; }
+.ice-tag.i { background: var(--box); }
+.ice-tag.c { background: var(--band-p); color: var(--on-band); }
+.ice-tag.e { background: var(--band-t); color: var(--on-band); }
+
+/* denser worked solutions: problem + table + calculation on one screen */
+.slide.tight .prob { padding: 14px 30px; }
+.slide.tight .prob p { font-size: 31px; line-height: 1.5; }
+.slide.tight .conv { font-size: 31px; margin-top: 34px; }
+.slide.tight table.obs.ice td, .slide.tight table.obs.ice th { font-size: 32px; padding: 3px 20px; }
+.slide.tight .ice-tag { font-size: 26px; padding: 5px 12px; }
+.slide.tight .calc { font-size: 40px; }
+
+.exlist { display: flex; flex-direction: column; gap: 16px; }
+.exrow { display: flex; align-items: center; gap: 24px; padding-bottom: 14px; border-bottom: 3px dashed var(--rule); }
+.exrow:last-child { border-bottom: 0; }
+.exrow p { font-size: 40px; }
+
+/* one-way meter */
+.meter { display: grid; grid-template-columns: 250px 1fr; gap: 18px 26px; align-items: center; font-size: 38px; }
+.bar { height: 54px; border: 4px solid var(--ink); border-radius: 14px 30px 12px 26px / 26px 12px 30px 14px; overflow: hidden; background: var(--box); }
+.bar i { display: block; height: 100%; transform-origin: left center; transition: transform 2.4s cubic-bezier(.4, 0, .2, 1); }
+.bar.reac i { background: repeating-linear-gradient(-45deg, var(--hl-pink) 0 16px, #ff8fc2 16px 30px); }
+.bar.prod i { transform: scaleX(0); background: repeating-linear-gradient(-45deg, var(--hl-teal) 0 16px, #6ee6d6 16px 30px); }
+.meter.shown .bar.reac i { transform: scaleX(0); }
+.meter.shown .bar.prod i { transform: scaleX(1); }
+
+/* bottle vapour */
+@keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateY(-210px); opacity: 0; } }
+@keyframes fall { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(200px); opacity: 0; } }
+.vap { animation: rise 3.2s linear infinite; }
+.cond { animation: fall 3.2s linear infinite; }
+
+/* ---------- quiz ---------- */
+.quiz-q { font-size: 52px; line-height: 1.5; max-width: 34ch; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 44px; margin-top: 50px; }
+.opt { display: flex; gap: 26px; align-items: center; font-size: 46px; padding: 24px 34px; transition: opacity .4s, transform .4s var(--ease), background .4s; }
+.opt .letter { font: 700 46px/1 var(--font-body); width: 84px; height: 84px; flex: none; border: 4px solid var(--ink); border-radius: 50% 46% 52% 48%; display: grid; place-items: center; }
+.quiz.shown .opt:not(.correct) { opacity: .35; }
+.quiz.shown .opt.correct { background: var(--hl-yellow); color: var(--on-hl); transform: rotate(-1deg) scale(1.03); }
+.quiz.shown .opt.correct .letter { border-color: var(--on-hl); }
+
+/* ---------- table ---------- */
+table.obs { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 40px; }
+table.obs th { font-family: var(--font-hand); font-weight: 400; font-size: 42px; text-align: left; padding: 14px 24px; border-bottom: 4px solid var(--ink); }
+table.obs td { padding: 18px 24px; border-bottom: 3px dashed var(--rule); vertical-align: middle; }
+table.obs td.swatch-cell { width: 120px; }
+.swatch { width: 70px; height: 70px; border: 4px solid var(--ink); border-radius: 46% 54% 50% 50%; }
+
+/* ---------- lab ---------- */
+.lab { display: grid; grid-template-columns: 1130px 1fr; gap: 40px; height: 860px; margin-top: 10px; }
+.bench { position: relative; }
+.bench svg { width: 100%; height: 100%; overflow: visible; }
+.bottle-btn, .tube-btn { cursor: pointer; }
+.bottle-btn:focus-visible, .tube-btn:focus-visible { outline: none; }
+.bottle-btn:focus-visible .bottle-body, .tube-btn:focus-visible .tube-glass { stroke: var(--pink-ink); }
+.bottle-btn:hover .bottle-body { stroke-width: 6; }
+.bottle-btn.picked .bottle-label-bg { fill: var(--hl-yellow); }
+.bottle-btn.picked text { fill: var(--on-hl); }
+.tube-btn .tube-sel { opacity: 0; transition: opacity .3s; }
+.tube-btn.selected .tube-sel { opacity: 1; }
+.shake { animation: shake .5s ease-in-out; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes shake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-2.5deg); } }
+.panel { display: flex; flex-direction: column; gap: 22px; }
+.guide { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.guide li { font-size: 30px; line-height: 1.35; padding: 10px 16px 10px 62px; position: relative; border-radius: 14px; transition: background .3s, opacity .3s; opacity: .55; }
+.guide li::before { content: attr(data-k); position: absolute; left: 10px; top: 9px; width: 40px; height: 40px; border: 3px solid var(--ink); border-radius: 50%; display: grid; place-items: center; font: 700 22px var(--font-body); }
+.guide li.now { opacity: 1; background: var(--band-y); color: var(--on-band); }
+.guide li.now::before { border-color: var(--on-band); }
+.guide li.done { opacity: .9; }
+.guide li.done::before { content: "✓"; background: var(--hl-teal); color: var(--on-hl); border-color: var(--hl-teal); }
+.lab-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+.btn {
+  font: 600 30px var(--font-body); color: var(--ink); background: var(--box); cursor: pointer;
+  border: 4px solid var(--ink); padding: 12px 26px; border-radius: 16px 28px 14px 24px / 24px 14px 28px 16px;
+  box-shadow: 5px 5px 0 var(--shadow); transition: transform .15s, box-shadow .15s;
+}
+.btn.primary { background: var(--hl-yellow); color: var(--on-hl); }
+.btn:hover { transform: translate(-1px, -2px); box-shadow: 6px 7px 0 var(--shadow); }
+.btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--shadow); }
+.btn:focus-visible { outline: 4px solid var(--hl-pink); outline-offset: 4px; }
+.btn:disabled { opacity: .45; cursor: default; transform: none; box-shadow: 5px 5px 0 var(--shadow); }
+.lens { padding: 18px 22px; }
+.lens h3 { font-size: 32px; margin-bottom: 6px; }
+.lens .ions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.lens .ions svg { width: 100%; height: auto; transition: opacity .4s; }
+.lens .legend { display: flex; gap: 22px; font-size: 22px; margin-top: 8px; color: var(--ink-soft); flex-wrap: wrap; }
+.lens .legend span { display: inline-flex; align-items: center; gap: 8px; }
+.lens .legend i { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--ink); display: inline-block; }
+
+/* ---------- HUD ---------- */
+.hud { position: absolute; left: 120px; right: 60px; bottom: 34px; display: flex; align-items: center; gap: 28px; z-index: 5; }
+.hud .track { flex: 1; height: 26px; }
+.hud .count { font: 600 26px var(--font-body); color: var(--ink-soft); min-width: 90px; text-align: right; }
+.hud button { background: none; border: 3px solid var(--ink-soft); color: var(--ink-soft); border-radius: 12px; font: 600 22px var(--font-body); padding: 6px 14px; cursor: pointer; }
+.hud button:hover { color: var(--ink); border-color: var(--ink); }
+.hud button:focus-visible { outline: 3px solid var(--hl-pink); outline-offset: 3px; }
+.hud .jumps { display: flex; gap: 8px; }
+.hud .jumps button { min-width: 44px; padding: 6px 0; }
+.hud button.here { color: var(--ink); border-color: var(--ink); background: var(--band-y); }
+/* student lab mode (?lab=9-11): only the chosen slides, every step visible, own-pace buttons */
+.hud .labnav { display: none; gap: 14px; }
+body.labmode .hud .labnav { display: flex; }
+body.labmode .hud .jumps { display: none; }
+body.labmode .hud .labnav button { font-size: 28px; padding: 8px 22px; border-color: var(--ink); color: var(--ink); }
+body.labmode .hud .labnav button:disabled { opacity: .35; cursor: default; }
+body.labmode .hud .labnav .go { background: var(--hl-yellow); }
+
+/* ---------- presenter view (P): slide list | current slide | next click, in a second window ---------- */
+body.presenter { --pbg: #1d1a17; --pfg: #f1ece2; --pmut: #a89f90; --pline: #3a342d; background: var(--pbg); }
+body.presenter .viewport { background: var(--pbg); display: grid; grid-template-columns: minmax(150px, 12%) minmax(0, 1fr) minmax(300px, 28%); grid-template-rows: minmax(0, 1fr) 72px; }
+body.presenter .hud { display: none; }
+#plist { grid-row: 1 / 3; overflow-y: auto; padding: 10px 10px 40px; border-right: 2px solid var(--pline); color: var(--pfg); }
+.phead { font: 700 15px var(--font-body); color: var(--pmut); margin: 16px 6px 6px; }
+.pitem { position: relative; display: block; width: 100%; padding: 5px; margin-bottom: 4px; border: 2px solid transparent; border-radius: 10px; background: none; color: var(--pfg); text-align: left; cursor: pointer; font: 500 14px/1.3 var(--font-body); }
+.pitem:hover { background: #2a2520; }
+.pitem.on { border-color: var(--hl-yellow); background: #2e2820; }
+.pitem b { position: absolute; left: 9px; top: 9px; z-index: 1; min-width: 28px; padding: 1px 6px; text-align: center; border-radius: 7px; background: rgba(29, 26, 23, .85); font-size: 15px; line-height: 1.3; color: var(--hl-yellow); }
+.pitem .pthumb { display: block; }
+.pthumb { position: relative; overflow: hidden; background: var(--paper); border-radius: 6px; flex: none; color: var(--ink); font: 400 16px/normal var(--font-body); text-align: left; }   /* reset what the presenter panels would otherwise inherit */
+.pthumb-in { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; pointer-events: none; }
+.pthumb .slide { visibility: visible; opacity: 1; transform: none; }
+.pthumb *, .pthumb *::before { transition: none !important; animation: none !important; }
+.pthumb .pnew { outline: 9px dashed var(--hl-pink); outline-offset: 8px; border-radius: 14px; }
+#pcenter { position: relative; overflow: hidden; min-width: 0; }
+#pright { padding: 18px 20px; color: var(--pfg); overflow: hidden; }
+#pright > h3 { font: 700 18px var(--font-body); color: var(--pmut); margin: 0 0 8px; }
+#pright .pfull { margin-top: 18px; }
+#pright .pnext { margin-bottom: 14px; }
+#pright > p { font: 500 17px/1.45 var(--font-body); margin: 6px 0; color: var(--pfg); }
+#pbar { grid-column: 2 / 4; display: flex; align-items: center; gap: 16px; padding: 0 24px; color: var(--pfg); border-top: 2px solid var(--pline); }
+#pbar .ptime { font: 700 38px var(--font-body); font-variant-numeric: tabular-nums; cursor: pointer; }
+#pbar .pclock { font: 700 38px var(--font-body); font-variant-numeric: tabular-nums; color: var(--pmut); padding-left: 20px; border-left: 1px solid var(--pline); }
+#pbar .pclock small { font: 600 18px var(--font-body); margin-right: 8px; }
+#pbar .pinfo { flex: 1; min-width: 0; font: 600 20px var(--font-body); color: var(--pmut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pbtn { white-space: nowrap; }
+.pbtn { background: #2a2520; color: var(--pfg); border: 2px solid #4a4238; border-radius: 10px; font: 600 20px var(--font-body); padding: 8px 18px; cursor: pointer; }
+.pbtn:hover { border-color: var(--pfg); }
+.pbtn.primary { background: var(--hl-yellow); color: var(--on-hl); border-color: var(--hl-yellow); }
+
+.preview *, .preview *::before { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+</style>
+</head>
+<body>
+<div class="viewport">
+<main class="stage" id="stage" aria-live="polite">
+
+<!-- reusable mascot -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="flask" viewBox="0 0 200 230">
+      <path d="M78 14 h44 M84 16 v62 L28 196 q-8 20 14 22 h116 q22 -2 14 -22 L116 78 v-62" fill="var(--box)" stroke="var(--ink)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M50 150 q50 -14 100 0 L170 196 q6 14 -12 16 H42 q-18 -2 -12 -16 Z" fill="var(--hl-teal)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="70" cy="178" r="7" fill="var(--box)" opacity=".8"/><circle cx="118" cy="190" r="5" fill="var(--box)" opacity=".8"/>
+      <g class="face-calm" style="opacity:calc(1 - var(--happy, 0))">
+        <circle cx="80" cy="118" r="13" fill="var(--box)" stroke="var(--ink)" stroke-width="5"/><circle cx="83" cy="120" r="5" fill="var(--ink)"/>
+        <circle cx="122" cy="118" r="13" fill="var(--box)" stroke="var(--ink)" stroke-width="5"/><circle cx="125" cy="120" r="5" fill="var(--ink)"/>
+        <path d="M90 142 q12 8 24 0" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <g class="face-happy" style="opacity:var(--happy, 0)">
+        <path d="M68 120 q12 -14 24 0 M110 120 q12 -14 24 0" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+        <path d="M84 136 q17 22 34 0 Z" fill="var(--ink)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+      </g>
+      <path d="M150 30 l14 -16 M164 48 l20 -6 M40 34 l-14 -14" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    </symbol>
+    <marker id="ah" viewBox="0 0 20 20" refX="14" refY="10" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M2 2 L16 10 L2 18" fill="none" stroke="context-stroke" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+</svg>
+
+<!-- 1 · cover -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2 · hook: burning paper -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 3 · one-way reaction -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4 · physical reversible change -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 5 · reversible reaction -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6 · forward & reverse -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7 · quiz 1 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8 · quiz 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9 · lab intro -->
+<section class="slide" data-title="การทดลอง">
+  <span class="kicker">การทดลอง</span>
+  <h2 class="title">CuSO<sub style="font-size:.5em">4</sub> + HCl</h2>
+  <p class="hand mt-s" style="font-size:54px">สีจะเปลี่ยน<span class="hl pink">กลับไปกลับมา</span>ได้ไหม?</p>
+  <div class="row mt-m" style="align-items:stretch;gap:60px">
+    <div class="sketch tilt-l grow">
+      <h3 style="font-size:46px">จุดประสงค์</h3>
+      <p class="mt-s" style="font-size:42px">สังเกตการเปลี่ยนแปลงที่ผันกลับได้ จากการเปลี่ยนสีของสารละลาย</p>
+    </div>
+    <div class="sketch tilt-r grow">
+      <h3 style="font-size:46px">สารเคมี</h3>
+      <ul class="mt-s" style="padding-left:1.1em;margin:0">
+        <li style="font-size:42px">สารละลาย <span class="chem">CuSO<sub>4</sub></span> อิ่มตัว</li>
+        <li style="font-size:42px">สารละลาย <span class="chem">HCl 6 mol/dm<sup>3</sup></span></li>
+        <li style="font-size:42px">น้ำกลั่น</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · procedure -->
+<section class="slide" data-title="ขั้นตอนการทดลอง">
+  <span class="kicker">การทดลอง</span>
+  <h2 class="title">ขั้นตอน</h2>
+  <div class="proc">
+    <div class="proc-row" data-step="1"><div class="proc-fig" data-proc="1"></div><span class="pnum">1</span><p>ใส่สารละลาย <span class="blank" data-n="16" data-step="1">CuSO<sub>4</sub> อิ่มตัว</span> ลงในหลอดทดลองขนาดเล็ก 2 หลอด หลอดละ 5 หยด</p></div>
+    <div class="proc-row" data-step="2"><div class="proc-fig" data-proc="2"></div><span class="pnum">2</span><p>เติมน้ำกลั่น 15 หยดลงใน<b>หลอดที่ 1</b> เขย่า แล้วตั้งทิ้งไว้เพื่อใช้ <span class="blank teal" data-n="17" data-step="2">เปรียบเทียบสี</span></p></div>
+    <div class="proc-row" data-step="3"><div class="proc-fig" data-proc="3"></div><span class="pnum">3</span><p>หยดสารละลาย <span class="blank pink" data-n="18" data-step="3">HCl 6 mol/dm<sup>3</sup></span> ลงใน<b>หลอดที่ 2</b> ทีละหยด เขย่าจนสารละลายเปลี่ยนสี แล้วบันทึกผล</p></div>
+    <div class="proc-row" data-step="4"><div class="proc-fig" data-proc="4"></div><span class="pnum">4</span><p>หยด <span class="blank teal" data-n="19" data-step="4">น้ำกลั่น</span> ลงใน<b>หลอดที่ 2</b> (สารละลายจากข้อ 3) ทีละหยด เขย่าจนสารละลายเปลี่ยนสี แล้วบันทึกผล</p></div>
+    <div class="proc-row" data-step="5"><div class="proc-fig" data-proc="5"></div><span class="pnum">5</span><p>ทำซ้ำข้อ 3–4 กับสารใน<b>หลอดที่ 2</b> แล้วสังเกตการเปลี่ยนแปลง</p></div>
+  </div>
+</section>
+
+<!-- 12 · virtual lab -->
+<section class="slide" data-title="แล็บจำลอง" id="labSlide">
+  <span class="kicker" style="margin-bottom:0">แล็บจำลอง · กดขวดสารเพื่อหยด · กดหลอดเพื่อเลือก</span>
+  <div class="lab interactive">
+    <div class="bench">
+      <svg id="benchSvg" viewBox="0 0 1130 860" aria-label="โต๊ะทดลอง หลอดทดลอง 2 หลอด และขวดสาร 3 ขวด">
+        <defs>
+          <clipPath id="tubeClip1"><path d="M0 0 H86 V380 a43 43 0 0 1 -86 0 Z"/></clipPath>
+          <clipPath id="tubeClip2"><path d="M0 0 H86 V380 a43 43 0 0 1 -86 0 Z"/></clipPath>
+        </defs>
+        <!-- bench line -->
+        <path d="M10 800 Q 560 790 1120 802" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <!-- bottles -->
+        <g id="bottles"></g>
+        <!-- tubes -->
+        <g id="tubes"></g>
+        <!-- dropper -->
+        <g id="dropper" style="transition: transform .32s cubic-bezier(.16,1,.3,1); transform: translate(650px, -20px)">
+          <path d="M-14 30 h28 v70 l-8 30 h-12 l-8 -30 z" fill="var(--box)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+          <path id="dropperBulb" d="M-20 30 q0 -40 20 -40 q20 0 20 40 z" fill="var(--hl-pink)" stroke="var(--ink)" stroke-width="5"/>
+          <circle id="drop" cx="0" cy="138" r="9" fill="#8fd3f4" stroke="var(--ink)" stroke-width="3" opacity="0"/>
+        </g>
+      </svg>
+    </div>
+    <div class="panel">
+      <ol class="guide" id="guide">
+        <li data-k="1">ใส่ CuSO₄ อิ่มตัว หลอดละ 5 หยด</li>
+        <li data-k="2">เติมน้ำกลั่น 15 หยด ลงหลอด 1</li>
+        <li data-k="3">หยด HCl ลงหลอด 2 จนเปลี่ยนสี</li>
+        <li data-k="4">หยดน้ำกลั่นลงหลอด 2 จนเปลี่ยนสี</li>
+        <li data-k="5">ทำซ้ำข้อ 3–4 กับหลอด 2</li>
+      </ol>
+      <div class="lab-btns">
+        <button class="btn primary" id="autoBtn" type="button">หยดต่อจนเปลี่ยนสี</button>
+        <button class="btn" id="resetBtn" type="button">เริ่มใหม่</button>
+      </div>
+      <div class="sketch lens">
+        <h3 id="lensTitle">มองระดับไอออน · หลอด 2</h3>
+        <div class="ions" id="ions"></div>
+        <div class="legend">
+          <span><i style="background:var(--cu)"></i>Cu²⁺</span>
+          <span><i style="background:var(--o)"></i>H₂O</span>
+          <span><i style="background:var(--cl)"></i>Cl⁻</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · results -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 14 · explanation -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 15 · post-lab questions -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 16 · summary -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 2 · เงื่อนไขของภาวะสมดุล ================= -->
+
+<!-- 2.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.1 · closed system -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.2 · reversible -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.3 · equal rates -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.4 · constant properties -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.5 · conditions recap -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.6 · Fe lab intro -->
+<section class="slide" data-title="การทดลอง Fe³⁺ กับ Fe²⁺">
+  <span class="kicker">การทดลอง</span>
+  <h2 class="title">ภาวะสมดุลระหว่าง Fe<sup style="font-size:.5em">3+</sup> และ Fe<sup style="font-size:.5em">2+</sup></h2>
+  <div class="row mt-m" style="align-items:stretch;gap:50px">
+    <div class="sketch tilt-l" style="flex:1">
+      <h3 style="font-size:44px">ตอนที่ 1 · เริ่มจาก Fe<sup>3+</sup> + I<sup>−</sup></h3>
+      <ul class="mt-s" style="padding-left:1.1em;margin:0">
+        <li style="font-size:34px">Fe(NO<sub>3</sub>)<sub>3</sub> 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">KI 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">K<sub>3</sub>Fe(CN)<sub>6</sub> 0.5 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">น้ำแป้งสุก</li>
+        <li style="font-size:34px">NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup></li>
+      </ul>
+    </div>
+    <div class="sketch tilt-r" style="flex:1">
+      <h3 style="font-size:44px">ตอนที่ 2 · เริ่มจาก Fe<sup>2+</sup> + I<sub>2</sub></h3>
+      <ul class="mt-s" style="padding-left:1.1em;margin:0">
+        <li style="font-size:34px">(NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 0.05 mol/dm<sup>3</sup></li>
+        <li style="font-size:34px">สารละลายไอโอดีนในเอทานอล</li>
+        <li style="font-size:34px">NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2.6a · what we are proving, and how each species is detected -->
+<section class="slide" data-title="เราจะพิสูจน์อะไร">
+  <span class="kicker">ก่อนทดลอง</span>
+  <h2 class="title">เราจะพิสูจน์อะไร?</h2>
+  <div class="eqgrid" data-step="1" style="grid-template-columns:repeat(3, auto);margin-top:6px">
+    <span class="chem">2Fe<sup>3+</sup>(aq) + 2I<sup>−</sup>(aq)</span>
+    <svg viewBox="0 0 220 150" style="width:200px;height:136px;overflow:visible">
+      <text x="110" y="30" text-anchor="middle" font-family="Sriracha" font-size="40" fill="var(--teal-ink)">?</text>
+      <path d="M14 62 H204 M204 62 l-26 -18" stroke="var(--teal-ink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <path d="M206 90 H16 M16 90 l26 18" stroke="var(--pink-ink)" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <text x="110" y="148" text-anchor="middle" font-family="Sriracha" font-size="40" fill="var(--pink-ink)">?</text>
+    </svg>
+    <span class="chem">2Fe<sup>2+</sup>(aq) + I<sub>2</sub>(aq)</span>
+  </div>
+  <div class="row mt-s" style="gap:44px;align-items:stretch">
+    <div class="sketch grow tilt-l proofbox" data-step="2">
+      <h3 style="color:var(--teal-ink)">ตอนที่ 1 · ไปข้างหน้า</h3>
+      <p class="from">เริ่มจาก Fe<sup>3+</sup> + I<sup>−</sup> แล้วตรวจว่า…</p>
+      <div class="check" data-step="3"><span class="swatch" style="background:var(--prussian)"></span><p>ตรวจ <span class="blank teal" data-n="53" data-step="4">Fe<sup>2+</sup></span> ด้วย K<sub>3</sub>Fe(CN)<sub>6</sub> <span class="en">→ ตะกอนน้ำเงินเข้ม</span></p></div>
+      <div class="check" data-step="5"><span class="swatch" style="background:var(--starch)"></span><p>ตรวจ <span class="blank teal" data-n="54" data-step="6">I<sub>2</sub></span> ด้วย น้ำแป้งสุก <span class="en">→ สีน้ำเงินเข้ม</span></p></div>
+      <div class="check" data-step="7"><span class="swatch" style="background:var(--fescn)"></span><p>ตรวจ <span class="blank pink" data-n="55" data-step="8">Fe<sup>3+</sup></span> ด้วย NH<sub>4</sub>SCN <span class="en">→ สีแดง</span></p></div>
+    </div>
+    <div class="sketch grow tilt-r proofbox" data-step="9">
+      <h3 style="color:var(--pink-ink)">ตอนที่ 2 · ย้อนกลับ</h3>
+      <p class="from">เริ่มจาก Fe<sup>2+</sup> + I<sub>2</sub> แล้วตรวจว่า…</p>
+      <div class="check" data-step="10"><span class="swatch" style="background:var(--fescn)"></span><p>ตรวจ Fe<sup>3+</sup> ด้วย NH<sub>4</sub>SCN <span class="en">→ สีแดง</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2.7 · procedure part 1 -->
+<section class="slide" data-title="ขั้นตอน ตอนที่ 1">
+  <span class="kicker">การทดลอง ตอนที่ 1</span>
+  <h2 class="title">ขั้นตอน</h2>
+  <div class="proc">
+    <div class="proc-row" data-step="1"><div class="proc-fig" data-fig="p1-1"></div><span class="pnum">1</span><p>ใส่ Fe(NO<sub>3</sub>)<sub>3</sub> และ KI (0.05 mol/dm<sup>3</sup>) ลงในหลอดเล็ก 2 หลอด หลอดละชนิด ชนิดละ 5 หยด เก็บไว้เทียบสี</p></div>
+    <div class="proc-row" data-step="2"><div class="proc-fig" data-fig="p1-2"></div><span class="pnum">2</span><p>หลอดเล็ก 4 หลอด ใส่ Fe(NO<sub>3</sub>)<sub>3</sub> หลอดละ 5 หยด แล้วใส่ KI หลอดละ 10 หยด ปิดจุก เขย่าเบา ๆ ตั้งไว้จนไม่เปลี่ยนแปลง เทียบสีกับข้อ 1</p></div>
+    <div class="proc-row" data-step="3"><div class="proc-fig" data-fig="p1-3"></div><span class="pnum">3</span><p>หลอด 1 เก็บไว้เทียบสี · หลอด 2 เติม <span class="blank" data-n="36" data-step="3">K<sub>3</sub>Fe(CN)<sub>6</sub></span> · หลอด 3 เติม <span class="blank" data-n="37" data-step="4">น้ำแป้งสุก</span> · หลอด 4 เติม <span class="blank" data-n="38" data-step="5">NH<sub>4</sub>SCN</span> หลอดละ 2 หยด</p></div>
+    <div class="proc-row" data-step="6"><div class="proc-fig" data-fig="p1-4"></div><span class="pnum">4</span><p>สังเกตและเปรียบเทียบสีของหลอด 2–4 กับหลอด 1 แล้วบันทึกผล</p></div>
+  </div>
+</section>
+
+<!-- 2.8 · virtual lab part 1 -->
+<section class="slide" data-title="แล็บจำลอง ตอนที่ 1" data-lab="fe1">
+  <span class="kicker" style="margin-bottom:0">แล็บจำลอง ตอนที่ 1 · กดหลอดเพื่อเลือก · กดขวดเพื่อหยด 1 หยด</span>
+  <div class="lab interactive" id="fe1"></div>
+</section>
+
+<!-- 2.9 · results part 1 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.10 · procedure part 2 -->
+<section class="slide" data-title="ขั้นตอน ตอนที่ 2">
+  <span class="kicker">การทดลอง ตอนที่ 2</span>
+  <h2 class="title">ขั้นตอน</h2>
+  <div class="proc">
+    <div class="proc-row" data-step="1"><div class="proc-fig" data-fig="p2-1"></div><span class="pnum">1</span><p>ใส่ (NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 0.05 mol/dm<sup>3</sup> และไอโอดีนในเอทานอล ลงในหลอดเล็ก 2 หลอด หลอดละชนิด ชนิดละ 5 หยด เก็บไว้เทียบสี</p></div>
+    <div class="proc-row" data-step="2"><div class="proc-fig" data-fig="p2-2"></div><span class="pnum">2</span><p>หลอดเล็กอีก 1 หลอด ใส่ (NH<sub>4</sub>)<sub>2</sub>Fe(SO<sub>4</sub>)<sub>2</sub> 10 หยด แล้วเติมไอโอดีนในเอทานอล 5 หยด ปิดจุก เขย่าเบา ๆ เทียบสีกับข้อ 1</p></div>
+    <div class="proc-row" data-step="3"><div class="proc-fig" data-fig="p2-3"></div><span class="pnum">3</span><p>เติม NH<sub>4</sub>SCN 0.5 mol/dm<sup>3</sup> 2 หยด ลงในสารจากข้อ 2 สังเกตการเปลี่ยนแปลงแล้วบันทึกผล</p></div>
+  </div>
+</section>
+
+<!-- 2.11 · virtual lab part 2 -->
+<section class="slide" data-title="แล็บจำลอง ตอนที่ 2" data-lab="fe2">
+  <span class="kicker" style="margin-bottom:0">แล็บจำลอง ตอนที่ 2 · กดหลอดเพื่อเลือก · กดขวดเพื่อหยด 1 หยด</span>
+  <div class="lab interactive" id="fe2"></div>
+</section>
+
+<!-- 2.12 · results part 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.13a · summary part 1 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.13b · summary part 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.13c · conclusion -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.14 · post-lab questions -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 2.15 · summary topic 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 3 · สมดุลไดนามิก ================= -->
+
+<!-- 3.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 3.1 · never still: particle box -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 3.2 · R–t graph: lines overlap at equilibrium -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 3.3 · [ ]–t graphs: three possible pictures -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 3.4 · summary topic 3 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 4 · ความสัมพันธ์ระหว่างความเข้มข้น ณ ภาวะสมดุล ================= -->
+
+<!-- 4.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4.1 · data table -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4.2 · looking for the constant -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4.3 · equilibrium constant -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4.4 · general form -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 4.5 · practice 1: balance first -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 4.6 · practice 2: a solid in the equation -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 4.7 · what the size of K tells us -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 4.8 · summary topic 4 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 5 · ค่าคงที่สมดุลกับสมการเคมี ================= -->
+
+<!-- 5.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 5.1 · reverse the equation -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 5.2 · add equations -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 5.3 · multiply the equation -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 5.4 · summary of the three relationships -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 5.5 · summary topic 5 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 6 · การคำนวณค่าคงที่สมดุล ================= -->
+
+<!-- 6.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.1 · example 1 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.2 · example 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.3 · example 3 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 6.4 · type 2, example 1: ICE table -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.5 · type 2, example 1: answers -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 6.6 · type 2, example 2: read the graph -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.7 · type 2, example 2: ICE + K -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 6.7b · exercise overview -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 6.8 · exercises (mixed) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+
+<!-- 6.9 · summary topic 6 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 7 · Kp ================= -->
+
+<!-- 7.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.1 · what Kp is -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.2 · Kp and Kc -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.3 · example 1: Kp -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.4 · example 1: Kc -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.5 · example 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 7.6 · summary topic 7 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 8 · Ksp ================= -->
+
+<!-- 8.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.1 · dissolving as equilibrium -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.2 · general form + practice -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.3 · what Ksp tells us -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.4 · example 1: problem + setup -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.5 · example 1: table + Ksp -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 8.6 · summary topic 8 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ================= เรื่องที่ 9 · ปัจจัยที่มีผลต่อภาวะสมดุล ================= -->
+
+<!-- 9.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.1 · Le Chatelier's principle -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.2 · the three factors -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.3 · factor 1: concentration lab, the reaction -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.4 · procedure -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.5 · virtual lab -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.6 · results -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.7 · explaining the results -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.8 · rules for concentration -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.9 · post-lab questions -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.10 · graph: adding H2 to H2 + I2 ⇌ 2HI
+     schematic (no lines touch): before H2 0.75 > I2 0.50 > HI 0.20; changes keep the 1 : 1 : 2 mole ratio
+     add H2: 0.75 → 1.10 → 1.03, I2 → 0.43, HI → 0.34
+     y = 450 − 380·c, disturbance at x = 330, new equilibrium from x = 600 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.11 · graph: removing H2 · same scale: H2 0.75 → 0.60 → 0.68, I2 → 0.58, HI → 0.04 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.12 · practice: how to decide the direction -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.13 · worked example 1: add Fe(NO3)3 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.14 · worked example 2: add Pb(NO3)2 (PbI2 precipitates) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.15 · practice items 1–5: questions visible from the start, each click reveals one answer -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.16 · practice items 6–10: questions visible from the start, each click reveals one answer -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.17 · why adding water shifts the equilibrium backward -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.18 · factor 2: pressure (gases only) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.22 · syringe experiment: 2NO2 (brown) ⇌ N2O4 (colourless); push/pull the plunger, live concentration graph -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.23 · syringe experiment results -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.19 · pressure example: A(g) + B(g) ⇌ C(s) + D(g), gas moles 2 → 1 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.20 · pressure example 2: N2 + 3H2 ⇌ 2NH3, gas moles 4 → 2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.21 · pressure example 3: H2 + I2 ⇌ 2HI, gas moles 2 = 2 → no effect -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.24 · factor 3: temperature — first tell endothermic from exothermic -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.25 · temperature: what raising / lowering T does, per reaction type (heat treated like a substance) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.25b · temperature experiment: sealed tube of 2NO2 ⇌ N2O4 (+ heat) in ice / room / hot water, live graph and K meter -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.26 · temperature table: endothermic vs exothermic; questions visible, answers one per click -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 9.27 · summary topic 9 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<!-- ================= เรื่องที่ 10 · สมดุลเคมีในชีวิตประจำวัน ================= -->
+
+<!-- 10.0 · divider -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.1 · the Haber process: what it makes and from what -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.1b · think like a chemist before seeing the real conditions -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.2b · equilibrium yield vs reaction rate: why 450 °C and a catalyst
+     two separate %NH3–time sketches on the same scale (no crossing lines): low T slow but high, high T fast but low -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.2c · find the best T and P: equilibrium % NH3 vs pressure at 200–600 °C (widely cited textbook data),
+     students pick T and P; bars show relative rate (faster when hotter / higher P) and plant cost & danger (higher P) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.2 · choosing the conditions with Le Chatelier; rows visible, answers one per click -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- 10.4 · summary topic 10 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+<!-- ================= แบบฝึกหัดท้ายบท ================= -->
+<!-- all 14 textbook items in the textbook order; the full question comes first, then the worked answer (solutions follow the สสวท. teacher deck); the booklet has the even items only -->
+
+<!-- X.0 · overview: all 14 textbook items; the even ones are in the booklet -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 1 · question: H2 + I2 ⇌ 2HI, [HI]–time graph (HI 0 → 1.6 mol/L by 5 min); x = 80 + 97.5·t, y = 450 − 220·c -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 1 · 1.1 answer graph -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 1 · 1.2–1.5 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 3 · question: two flasks joined by a valve -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 3 · moles of A and B, concentrations after the valve opens (10.0 L) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 3 · ICE, x, pressure of C -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 5 · question -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 5 · answer: concentration = P/RT, RT cancels -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 7 · question -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 7 · answers -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 9 · question -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 9 · answers -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 11 · question: A(g) ⇌ 2B(g), cooled at 15 s; x = 80 + 26·t (s), y = 450 − 85·c -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 11 · answers -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 13 · question -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 13 · 13.1–13.2 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- ex 13 · 13.3–13.4 -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- X.7 · statements 1–5: statements visible, each click reveals one answer (and the correction when false) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- X.7 · statements 6–10: statements visible, each click reveals one answer (and the correction when false) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- X.7 · statements 11–15: statements visible, each click reveals one answer (and the correction when false) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- X.7 · statements 16–19: statements visible, each click reveals one answer (and the correction when false) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<!-- X.14 · maze answer path (image from the สสวท. teacher deck) -->
+<section class="slide" data-title="🔒" aria-hidden="true"></section>
+
+<nav class="hud" aria-label="ตัวควบคุมสไลด์">
+  <svg class="track" viewBox="0 0 1000 26" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M4 14 Q 250 8 500 14 T 996 13" stroke="var(--rule)" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path id="trackFill" d="M4 14 Q 250 8 500 14 T 996 13" stroke="var(--hl-teal)" stroke-width="8" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" style="transition:stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)"/>
+  </svg>
+  <span class="count" id="count">1 / 1</span>
+  <span class="jumps" id="jumps"></span>
+  <span class="labnav"><button type="button" id="labPrev">← ย้อนกลับ</button><button type="button" id="labNext" class="go">ถัดไป →</button></span>
+</nav>
+
+</main>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const root = document.documentElement;
+
+  /* ---------- fit 1920×1080 stage to window ---------- */
+  const PRES = { on: false, center: null };
+  function fit() {
+    const w = PRES.on ? PRES.center.clientWidth : innerWidth, h = PRES.on ? PRES.center.clientHeight : innerHeight;
+    const s = Math.min(w / 1920, h / 1080);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- theme ---------- */
+  function setTheme(t) {
+    if (t === 'dim') root.setAttribute('data-theme', 'dim'); else root.removeAttribute('data-theme');
+    try { localStorage.setItem('eq-theme', t); } catch (e) {}
+  }
+  let saved = 'lit'; try { saved = localStorage.getItem('eq-theme') || 'lit'; } catch (e) {}
+  setTheme(saved);
+
+  function toggleFs() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.(); }
+
+  /* ---------- molecule doodles ---------- */
+  function ball(x, y, r, fill) { return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="var(--ink)" stroke-width="${Math.max(2, r / 5)}"/>`; }
+  function water(x, y, r, ang) {
+    const a1 = ang + 0.9, a2 = ang - 0.9, hr = r * 0.55;
+    return ball(x + Math.cos(a1) * r * 1.1, y + Math.sin(a1) * r * 1.1, hr, 'var(--h)') +
+           ball(x + Math.cos(a2) * r * 1.1, y + Math.sin(a2) * r * 1.1, hr, 'var(--h)') + ball(x, y, r, 'var(--o)');
+  }
+  function aquaSVG(size = 120) {
+    const c = size / 2, R = size * 0.32, r = size * 0.085; let s = '';
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; const x = c + Math.cos(a) * R, y = c + Math.sin(a) * R; s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="${size / 40}"/>`; }
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 - Math.PI / 2; s += water(c + Math.cos(a) * R, c + Math.sin(a) * R, r, a); }
+    s += ball(c, c, size * 0.13, 'var(--cu)');
+    return `<svg viewBox="0 0 ${size} ${size}">${s}</svg>`;
+  }
+  function chloroSVG(size = 120) {
+    const c = size / 2, R = size * 0.3; let s = '';
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; const x = c + Math.cos(a) * R, y = c + Math.sin(a) * R; s += `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="var(--ink)" stroke-width="${size / 40}"/>`; }
+    for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; s += ball(c + Math.cos(a) * R, c + Math.sin(a) * R, size * 0.12, 'var(--cl)'); }
+    s += ball(c, c, size * 0.13, 'var(--cu)');
+    return `<svg viewBox="0 0 ${size} ${size}">${s}</svg>`;
+  }
+  // procedure figures: tube 1 and tube 2, the dropper shows what is added where; unknown results stay "?"
+  function procSVG(k) {
+    const fill = { cu: "#1f6fcf", pale: "#7cc0ec" };
+    const st = [null, [null, null], ["cu", "cu"], ["pale", "cu"], ["pale", "q"], ["pale", "q"]][k];
+    const [targets, bulb, what] = [null,
+      [[0, 1], "var(--cu)", "+ CuSO₄ อิ่มตัว<br>หลอดละ 5 หยด"],
+      [[0], "var(--hl-teal)", "+ น้ำกลั่น 15 หยด<br>ลงหลอด 1"],
+      [[1], "var(--hl-pink)", "+ HCl ทีละหยด<br>ลงหลอด 2"],
+      [[1], "var(--hl-teal)", "+ น้ำกลั่นทีละหยด<br>ลงหลอด 2"],
+      [[1], "var(--hl-pink)", "ทำซ้ำ HCl แล้ว<br>น้ำกลั่น ในหลอด 2"]][k];
+    const X = [36, 104];
+    let g = "";
+    st.forEach((v, i) => {
+      const x = X[i];
+      if (v === "q") g += `<path d="M${x - 15} 84 H${x + 15} V118 a15 15 0 0 1 -30 0 Z" fill="var(--rule)"/><text x="${x}" y="122" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="30" fill="var(--ink)">?</text>`;
+      else if (v) g += `<path d="M${x - 15} 80 H${x + 15} V118 a15 15 0 0 1 -30 0 Z" fill="${fill[v]}"/>`;
+      g += `<path d="M${x - 19} 48 V118 a19 19 0 0 0 38 0 V48" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`;
+      g += `<text x="${x}" y="166" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="24" fill="var(--ink)">${i + 1}</text>`;
+    });
+    targets.forEach(i => {
+      const x = X[i];
+      g += `<path d="M${x - 9} 14 q0 -14 9 -14 q9 0 9 14 z" fill="${bulb}" stroke="var(--ink)" stroke-width="3"/><path d="M${x - 6} 14 h12 v18 l-4 10 h-4 l-4 -10 z" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/>`;
+    });
+    return `<svg viewBox="0 0 140 172" aria-hidden="true">${g}</svg><span class="proc-what">${what}</span>`;
+  }
+  document.querySelectorAll('[data-proc]').forEach(el => { el.innerHTML = procSVG(+el.dataset.proc); });
+    function clSVG() { return `<svg viewBox="0 0 120 70">${[18, 46, 74, 102].map(x => ball(x, 40, 12, "var(--cl)")).join("")}</svg>`; }
+  function waterSVG() { return `<svg viewBox="0 0 150 70">${[30, 75, 120].map(x => water(x, 44, 12, -Math.PI / 2)).join("")}</svg>`; }
+  const MOL = { aqua: () => aquaSVG(120), chloro: () => chloroSVG(120), cl: clSVG, water: waterSVG };
+  document.querySelectorAll('[data-mol]').forEach(el => { el.innerHTML = MOL[el.dataset.mol](); });
+
+  /* ---------- step engine ---------- */
+  // Presentation order: each line holding a numbered blank first appears on its own click,
+  // then the next click swipes the highlighter over the answer.
+  function sequence(sl) {
+    const els = [...sl.querySelectorAll("[data-step]")];
+    const keys = [...new Set(els.map(e => +e.dataset.step))].sort((a, b) => a - b);
+    const seen = new Set(), plan = []; let n = 0;
+    for (const k of keys) {
+      const grp = els.filter(e => +e.dataset.step === k);
+      const blanks = grp.filter(e => e.classList.contains("blank"));
+      const lines = [];
+      for (const b of blanks) {
+        // a sketch box or table row is revealed as one unit; otherwise the paragraph
+        const ln = b.parentElement.closest(".sketch, tr, li, .pstep") || b.parentElement.closest("p");
+        // inside [data-open] (e.g. a practice table) the rows stay visible from the start
+        if (ln && sl.contains(ln) && !ln.hasAttribute("data-step") && !ln.closest("[data-open]") && !seen.has(ln)) { seen.add(ln); lines.push(ln); }
+      }
+      const appear = grp.filter(e => !e.classList.contains("blank")).concat(lines);
+      if (appear.length) { n++; appear.forEach(e => plan.push([e, n])); }
+      if (blanks.length) { n++; blanks.forEach(e => plan.push([e, n])); }
+    }
+    plan.forEach(([e, v]) => { e.dataset.step = v; });
+  }
+  slides.forEach(sequence);
+  const steps = slides.map(sl => Math.max(0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step)));
+  let cur = 0, step = 0;
+  const count = document.getElementById('count'), trackFill = document.getElementById('trackFill');
+
+  /* ---------- student lab mode: equilibrium.html?lab=9-11  (or ?lab=22-25,27-28) ----------
+     Only the listed slides are reachable (numbers = slide numbers in the teacher's deck), every step is already shown,
+     and the student moves with the ← / → buttons or arrow keys. No presenter window, no click-to-advance. */
+  const LAB = (() => {
+    const q = new URLSearchParams(location.search).get('lab'); if (!q) return null;
+    const set = new Set();
+    q.split(',').forEach(part => { const m = part.trim().match(/^(\d+)(?:-(\d+))?$/); if (!m) return; const a = +m[1], b = +(m[2] || m[1]); for (let i = a; i <= b; i++) if (i >= 1 && i <= slides.length) set.add(i - 1); });
+    // slides the published student site has emptied (labs not unlocked yet) are empty shells: skip them
+    const list = [...set].sort((a, b) => a - b).filter(i => slides[i].children.length);
+    if (!list.length) {
+      const o = document.createElement('div');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;text-align:center;background:#fffdf6;color:#161412;font:600 24px/1.7 "Bai Jamjuree","Sarabun",system-ui,sans-serif;padding:24px';
+      o.innerHTML = '<div>🔒 แล็บนี้ยังไม่เปิดให้ทำ<br><small style="font-weight:400;color:#5b544a">รอครูปลดล็อกในคาบเรียน</small><br><a href="./" style="color:#0b7d70">← กลับไปหน้ารวมแล็บ</a></div>';
+      document.body.appendChild(o);
+      return { list: [0] };
+    }
+    return { list };
+  })();
+  if (LAB) { document.body.classList.add('labmode'); document.title = 'แล็บสมดุลเคมี · ทำด้วยตนเอง'; }
+
+  function render(remote) {
+    if (LAB) { if (!LAB.list.includes(cur)) cur = LAB.list[0]; step = steps[cur]; }
+    slides.forEach((sl, i) => {
+      sl.classList.toggle('active', i === cur);
+      sl.classList.toggle('before', i < cur);
+      sl.querySelectorAll('[data-step]').forEach(el => el.classList.toggle('shown', i === cur ? +el.dataset.step <= step : i < cur));
+    });
+    const pos = LAB ? LAB.list.indexOf(cur) : cur, total = LAB ? LAB.list.length : slides.length;
+    count.textContent = `${pos + 1} / ${total}`;
+    const btns = [...jumps.children]; let here = null;
+    btns.forEach(b => { if (+b.dataset.i <= cur) here = b; });
+    btns.forEach(b => b.classList.toggle('here', b === here));
+    trackFill.style.strokeDashoffset = LAB ? 1 - (pos + 1) / total : 1 - (cur + (steps[cur] ? step / (steps[cur] + 1) : 0)) / (slides.length - 1 || 1);
+    if (LAB) { document.getElementById('labPrev').disabled = pos <= 0; document.getElementById('labNext').disabled = pos >= total - 1; }
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+    if (slides[cur].id === 'labSlide') Lab.enter();
+    if (slides[cur].dataset.lab) LABS[slides[cur].dataset.lab].enter();
+    const sim = slides[cur].dataset.sim;
+    if (sim === 'dyn') DynSim.start(); else DynSim.stop();
+    if (sim === 'syr') SyrSim.start(); else SyrSim.stop();
+    if (sim === 'tmp') TmpSim.start(); else TmpSim.stop();
+    onRender();
+    if (!remote) broadcast();
+  }
+  function next() {
+    if (LAB) { const k = LAB.list.indexOf(cur); if (k < LAB.list.length - 1) cur = LAB.list[k + 1]; render(); return; }
+    if (step < steps[cur]) step++; else if (cur < slides.length - 1) { cur++; step = 0; } render();
+  }
+  function prev() {
+    if (LAB) { const k = LAB.list.indexOf(cur); if (k > 0) cur = LAB.list[k - 1]; render(); return; }
+    if (step > 0) step--; else if (cur > 0) { cur--; step = steps[cur]; } render();
+  }
+  function go(i) { if (LAB) { cur = LAB.list.includes(i) ? i : LAB.list[0]; render(); return; } cur = Math.max(0, Math.min(slides.length - 1, i)); step = 0; render(); }
+  if (LAB) {
+    document.getElementById('labPrev').addEventListener('click', e => { e.stopPropagation(); prev(); e.currentTarget.blur(); });
+    document.getElementById('labNext').addEventListener('click', e => { e.stopPropagation(); next(); e.currentTarget.blur(); });
+  }
+  const jumps = document.getElementById('jumps');
+  slides.forEach((sl, i) => {
+    if (!sl.dataset.chapter) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = sl.dataset.chapter.replace(/[^0-9]/g, '') || '✎'; b.title = sl.dataset.chapter; b.dataset.i = i;
+    b.addEventListener('click', e => { e.stopPropagation(); go(i); b.blur(); });
+    jumps.appendChild(b);
+  });
+
+  addEventListener('keydown', e => {
+    const onButton = e.target.closest && e.target.closest('button, [role=button]');
+    if (['ArrowRight', 'PageDown', 'ArrowDown'].includes(e.key) || ((e.key === ' ' || e.key === 'Enter') && !onButton)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'ArrowUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') go(LAB ? LAB.list[0] : 0);
+    else if (e.key === 'End') go(LAB ? LAB.list[LAB.list.length - 1] : slides.length - 1);
+    else if (e.key === 't' || e.key === 'T') { setTheme(root.hasAttribute('data-theme') ? 'lit' : 'dim'); broadcast(); }
+    else if ((e.key === 'p' || e.key === 'P') && !LAB) openPresenter();
+    else if (e.key === 'f' || e.key === 'F') toggleFs();
+  });
+  stage.addEventListener('click', e => {
+    if (LAB || e.target.closest('.interactive, .hud, button, a')) return;
+    next();
+  });
+  stage.addEventListener('contextmenu', e => { e.preventDefault(); prev(); });
+
+  /* ---------- virtual lab ---------- */
+  const Lab = (() => {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const bottlesG = document.getElementById('bottles'), tubesG = document.getElementById('tubes');
+    const dropper = document.getElementById('dropper'), bulb = document.getElementById('dropperBulb'), drop = document.getElementById('drop');
+    const guide = [...document.querySelectorAll('#guide li')];
+    const ionsEl = document.getElementById('ions'), lensTitle = document.getElementById('lensTitle');
+    const autoBtn = document.getElementById('autoBtn');
+    const reagents = {
+      cu:  { label: ['CuSO', '4', ' อิ่มตัว'], x: 110, cap: 'var(--cu)', liquid: '#1f6fcf' },
+      hcl: { label: ['HCl', '', ' 6 mol/dm³'], x: 270, cap: 'var(--hl-pink)', liquid: '#f3f6f7' },
+      w:   { label: ['น้ำกลั่น', '', ''], x: 430, cap: 'var(--hl-teal)', liquid: '#e6f4fa' },
+    };
+    const TUBE_X = [640, 950], TUBE_TOP = 200, TUBE_H = 380, CAP = 60;
+    let tubes, sel = 0, last = 'cu', busy = false, queue = [], built = false, stats, lastGuide = 0;
+
+    function fresh() {
+      tubes = [{ cu: 0, hcl: 0, w: 0 }, { cu: 0, hcl: 0, w: 0 }];
+      stats = { toGreen: 0, toBlue: 0, green: false };
+    }
+    const total = t => t.cu + t.hcl + t.w;
+    function greenness(t) {
+      const n = total(t); if (!n || !t.cu) return 0;
+      const cl = 6 * t.hcl / n;                       // effective [Cl⁻], mol/dm³
+      const k = Math.min(1, Math.max(0, (cl - 1.6) / 1.2));
+      return k * k * (3 - 2 * k);
+    }
+    function mix(a, b, t) {
+      const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+      const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    }
+    function colorOf(t) {
+      const n = total(t); if (!n) return null;
+      if (!t.cu) return '#e8f5fb';
+      const conc = t.cu / n, depth = Math.pow(Math.min(1, conc * 1.5), 0.75);
+      const blue = mix('#d9effa', '#1f6fcf', depth), green = mix('#e9f4c8', '#8fbf22', Math.min(1, depth * 1.25));
+      return mix(blue, green, greenness(t));
+    }
+    function colorName(t) {
+      const n = total(t); if (!n) return 'หลอดว่าง';
+      if (!t.cu) return 'ไม่มีสี';
+      const g = greenness(t);
+      if (g > 0.65) return 'สีเขียว (อมเหลือง)';
+      if (g > 0.25) return 'สีเขียวอมฟ้า';
+      return t.cu / n > 0.6 ? 'สีฟ้าเข้ม' : 'สีฟ้าอ่อน';
+    }
+
+    function el(tag, attrs, parent) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+    function build() {
+      if (built) return; built = true;
+      for (const key in reagents) {
+        const r = reagents[key];
+        const g = el('g', { class: 'bottle-btn', role: 'button', tabindex: 0, 'data-r': key, 'aria-label': 'หยด ' + r.label.join('') }, bottlesG);
+        el('path', { d: `M${r.x - 26} 500 h52 v40 h-52 z`, fill: r.cap, stroke: 'var(--ink)', 'stroke-width': 5 }, g);
+        el('path', { class: 'bottle-body', d: `M${r.x - 30} 540 h60 v20 q42 18 42 60 v150 q0 26 -26 26 h-92 q-26 0 -26 -26 v-150 q0 -42 42 -60 z`, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+        el('path', { d: `M${r.x - 62} 680 h124 v80 q0 14 -14 14 h-96 q-14 0 -14 -14 z`, fill: r.liquid, opacity: .9 }, g);
+        el('rect', { class: 'bottle-label-bg', x: r.x - 70, y: 596, width: 140, height: 66, rx: 10, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, g);
+        const tx = el('text', { x: r.x, y: 624, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 700, 'font-size': 22, fill: 'var(--ink)' }, g);
+        tx.innerHTML = r.label[1] ? `${r.label[0]}<tspan baseline-shift="sub" font-size="15">${r.label[1]}</tspan>` : r.label[0];
+        const t2 = el('text', { x: r.x, y: 650, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 500, 'font-size': 18, fill: 'var(--ink)' }, g);
+        t2.textContent = r.label[2].trim();
+        const act = () => { last = key; pick(); enqueue(key, 1); };
+        g.addEventListener('click', act);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); act(); } });
+      }
+      TUBE_X.forEach((x, i) => {
+        const g = el('g', { class: 'tube-btn', role: 'button', tabindex: 0, 'aria-label': 'เลือกหลอดที่ ' + (i + 1), id: 'tube' + i }, tubesG);
+        const pos = el('g', { transform: `translate(${x - 43} ${TUBE_TOP})` }, g);
+        const inner = el('g', { class: 'tube-inner' }, pos);
+        el('rect', { class: 'tube-sel', x: -22, y: -24, width: 130, height: 454, rx: 34, fill: 'none', stroke: 'var(--pink-ink)', 'stroke-width': 5, 'stroke-dasharray': '16 12', opacity: 0 }, inner);
+        const liq = el('g', { 'clip-path': `url(#tubeClip${i + 1})` }, inner);
+        el('rect', { class: 'liq', x: -5, y: TUBE_H + 43, width: 96, height: 0, fill: 'transparent' }, liq);
+        el('path', { class: 'tube-glass', d: `M0 0 V${TUBE_H} a43 43 0 0 0 86 0 V0`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 6, 'stroke-linecap': 'round' }, inner);
+        el('path', { d: `M-10 0 h106`, stroke: 'var(--ink)', 'stroke-width': 6, 'stroke-linecap': 'round' }, inner);
+        el('path', { d: `M18 30 V${TUBE_H - 20}`, stroke: '#ffffff', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: .55 }, inner);
+        const lb = el('text', { x: 43, y: TUBE_H + 88, 'text-anchor': 'middle', 'font-family': 'Sriracha', 'font-size': 36, fill: 'var(--ink)' }, inner); lb.textContent = 'หลอด ' + (i + 1);
+        el('text', { class: 'cname', x: 43, y: TUBE_H + 130, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 700, 'font-size': 30, fill: 'var(--ink)' }, inner);
+        el('text', { class: 'counts', x: 43, y: TUBE_H + 164, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-size': 21, fill: 'var(--ink-soft)' }, inner);
+        const choose = () => { stopAuto(); sel = i; pick(); };
+        g.addEventListener('click', choose);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(); } });
+      });
+      autoBtn.addEventListener('click', auto);
+      document.getElementById('resetBtn').addEventListener('click', () => { stopAuto(); queue = []; fresh(); sel = 0; last = 'cu'; lastGuide = 0; draw(); });
+      fresh(); draw();
+    }
+
+    function currentGuide() {
+      const [t1, t2] = tubes;
+      if (t1.cu < 5 || t2.cu < 5) return 0;
+      if (t1.w < 15) return 1;
+      if (stats.toGreen < 1) return 2;
+      if (stats.toBlue < 1) return 3;
+      if (stats.toBlue < 2) return 4;
+      return 5;
+    }
+    function pick() {
+      document.querySelectorAll('.bottle-btn').forEach(b => b.classList.toggle('picked', b.dataset.r === last));
+      document.querySelectorAll('.tube-btn').forEach((t, i) => t.classList.toggle('selected', i === sel));
+      dropper.style.transform = `translate(${TUBE_X[sel]}px, -20px)`;
+      bulb.setAttribute('fill', reagents[last].cap);
+      lensTitle.textContent = 'มองระดับไอออน · หลอด ' + (sel + 1);
+      drawIons();
+    }
+    function drawIons() {
+      const t = tubes[sel];
+      if (!t.cu) { ionsEl.innerHTML = '<p style="font-size:24px;grid-column:1/-1;color:var(--ink-soft)">ยังไม่มี Cu²⁺ ในหลอดนี้</p>'; return; }
+      const nCl = Math.round(greenness(t) * 6);
+      ionsEl.innerHTML = Array.from({ length: 6 }, (_, i) => i < nCl ? chloroSVG(100) : aquaSVG(100)).join('');
+    }
+    function draw() {
+      tubes.forEach((t, i) => {
+        const g = document.getElementById('tube' + i);
+        const liq = g.querySelector('.liq'), n = total(t);
+        const h = Math.min(1, n / CAP) * (TUBE_H + 30);
+        liq.setAttribute('y', TUBE_H + 43 - h); liq.setAttribute('height', h + 2);
+        liq.setAttribute('fill', colorOf(t) || 'transparent');
+        g.querySelector('.cname').textContent = colorName(t);
+        g.querySelector('.counts').textContent = n ? `CuSO₄ ${t.cu} · HCl ${t.hcl} · น้ำ ${t.w}` : '';
+      });
+      const k = currentGuide();
+      guide.forEach((li, i) => { li.classList.toggle('done', i < k); li.classList.toggle('now', i === k); });
+      // when the guide moves to a new step, select the tube that step needs
+      if (k !== lastGuide) { if (k === 1) sel = 0; else if (k >= 2) sel = 1; lastGuide = k; }
+      pick();
+    }
+    // what the auto button should do for the current guide step: [tube, reagent, stop condition]
+    function autoPlan(k) {
+      if (k === 0) { const t = tubes[0].cu < 5 ? 0 : 1; return [t, "cu", () => tubes[t].cu >= 5]; }
+      if (k === 1) return [0, "w", () => tubes[0].w >= 15];
+      // steps 3–5 always work on tube 2; after the guide is complete, use whichever tube is selected
+      const t = k <= 4 ? 1 : sel, wasGreen = greenness(tubes[t]) > 0.5;
+      const reagent = wasGreen ? "w" : "hcl";
+      // keep dropping until the colour has clearly turned, not just tipped past halfway
+      return [t, reagent, () => wasGreen ? greenness(tubes[t]) < 0.1 : greenness(tubes[t]) > 0.9];
+    }
+    let autoRun = 0;                      // id of the running auto sequence; 0 = none
+    function stopAuto() { autoRun = 0; autoBtn.disabled = false; }
+    function auto() {
+      if (autoRun || busy || queue.length) return;
+      const [t, reagent, done] = autoPlan(currentGuide());
+      sel = t; last = reagent; pick();
+      const run = autoRun = Date.now();
+      let n = 0;
+      const tick = () => {
+        if (autoRun !== run) return runQueue();                        // cancelled: run any drops clicked meanwhile
+        if (done() || n++ >= 25 || total(tubes[t]) >= CAP) return stopAuto();
+        dropOnce(reagent, t, tick);
+      };
+      autoBtn.disabled = true; tick();
+    }
+    function enqueue(key, n) { stopAuto(); for (let i = 0; i < n; i++) queue.push(key); if (!busy) runQueue(); }
+    function runQueue() { const k = queue.shift(); if (!k) return; dropOnce(k, sel, runQueue); }
+    function dropOnce(key, ti, then) {
+      const t = tubes[ti];
+      if (total(t) >= CAP) { then && setTimeout(then, 10); return; }
+      busy = true;
+      dropper.style.transform = `translate(${TUBE_X[ti]}px, -20px)`;
+      bulb.setAttribute("fill", reagents[key].cap);
+      drop.setAttribute("fill", reagents[key].liquid);
+      const fillTop = TUBE_TOP + TUBE_H + 43 - Math.min(1, total(t) / CAP) * (TUBE_H + 30);
+      const dist = Math.max(60, fillTop + 20 - 138);
+      drop.style.transition = "none"; drop.setAttribute("opacity", 1); drop.style.transform = "translateY(0)";
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        drop.style.transition = "transform .32s cubic-bezier(.55,0,1,.45)";
+        drop.style.transform = `translateY(${dist}px)`;
+      }));
+      setTimeout(() => {
+        drop.setAttribute("opacity", 0);
+        const before = greenness(t) > 0.5;
+        t[key]++;
+        const after = greenness(t) > 0.5;
+        if (ti === 1 && before !== after) { if (after) stats.toGreen++; else stats.toBlue++; }
+        const inner = document.querySelector("#tube" + ti + " .tube-inner");
+        inner.classList.remove("shake"); void inner.getBBox(); inner.classList.add("shake");
+        draw(); busy = false;
+        setTimeout(() => then && then(), 160);
+      }, 360);
+    }
+    return { enter() { build(); } };
+  })();
+
+  /* ---------- Fe³⁺ / Fe²⁺ labs (topic 2): tube contents → colour by which species are present ---------- */
+  function feColour(t) {
+    const fe3 = t.fe3 || 0, ki = t.ki || 0, fe2 = t.fe2 || 0, i2 = t.i2 || 0;
+    if (!Object.values(t).some(v => v > 0)) return null;
+    // 2Fe³⁺ + 2I⁻ ⇌ 2Fe²⁺ + I₂ : either pair of starting materials gives a mixture of all four
+    const Fe3 = fe3 > 0 || (fe2 > 0 && i2 > 0), Fe2 = fe2 > 0 || (fe3 > 0 && ki > 0), I2 = i2 > 0 || (fe3 > 0 && ki > 0);
+    if (t.fcn && Fe2) return ['var(--prussian)', 'ตะกอนสีน้ำเงินเข้ม'];
+    if (t.starch && I2) return ['var(--starch)', 'สีน้ำเงินเข้ม'];
+    if (t.scn && Fe3) return ['var(--fescn)', 'สีแดง'];
+    if (I2) return ['var(--i2)', 'สีน้ำตาล'];
+    if (t.fcn) return ['var(--fcn)', 'สีเหลือง'];
+    if (fe2) return ['var(--fe2)', 'สีเขียวอ่อน'];
+    if (fe3) return ['var(--fe3)', 'สีเหลืองอ่อน'];
+    return ['var(--clear)', 'ไม่มีสี'];
+  }
+
+  /* concentration lab (topic 9): Fe³⁺ + SCN⁻ ⇌ FeSCN²⁺, redness ∝ [FeSCN²⁺] relative to the starting mixture.
+     A small K and a fixed reference volume keep the shifts visible; HPO₄²⁻ ties up most of the Fe³⁺. */
+  function scnFeSCN(t) {
+    const V = 7, K = 10;
+    const fe = 0.05 * (t.fe3 || 0) / V / (1 + 30 * 0.5 * (t.hpo4 || 0) / V), s = 0.5 * (t.scn || 0) / V;
+    const b = fe + s + 1 / K;                       // x² − bx + fe·s = 0, smaller root
+    return (b - Math.sqrt(b * b - 4 * fe * s)) / 2;
+  }
+  const SCN_REF = scnFeSCN({ fe3: 1, scn: 1 });
+  function scnColour(t) {
+    if (!Object.values(t).some(v => v > 0)) return null;
+    if (!t.scn || !t.fe3) return t.fe3 ? ['var(--fe3)', 'สีเหลืองอ่อน'] : ['var(--clear)', 'ไม่มีสี'];
+    const r = scnFeSCN(t) / SCN_REF, p = Math.round(Math.min(100, 45 * r));
+    const name = r > 1.25 ? 'สีแดงเข้มขึ้น' : r < 0.6 ? 'สีจางลง' : 'สีแดง';
+    return [`color-mix(in srgb, var(--fescn) ${p}%, var(--clear))`, name];
+  }
+
+  function makeFeLab(cfg) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const root = document.getElementById(cfg.id);
+    const W = 1130, TOP = 120, H = 290, HALF = 30, CAP = cfg.cap || 20, colour = cfg.colour || feColour;
+    const n = cfg.tubes.length, sp = Math.min(175, 860 / Math.max(1, n - 1));
+    const TX = i => (W - sp * (n - 1)) / 2 + i * sp;
+    const m = cfg.bottles.length, bsp = Math.min(210, 960 / m);
+    const BX = j => (W - bsp * (m - 1)) / 2 + j * bsp;
+    let tubes, sel = 0, busy = false, running = false, built = false;   // running: a whole step is being played
+
+    function el(tag, attrs, parent) { const e = document.createElementNS(svgNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+    const total = t => Object.values(t).reduce((a, b) => a + b, 0);
+    const fresh = () => { tubes = cfg.tubes.map(() => ({})); sel = 0; };
+
+    function build() {
+      if (built) return; built = true;
+      root.innerHTML = `
+        <div class="bench"><svg viewBox="0 0 ${W} 860" aria-label="โต๊ะทดลอง">
+          <defs><clipPath id="${cfg.id}-clip"><path d="M${-HALF} 0 H${HALF} V${H} a${HALF} ${HALF} 0 0 1 ${-2 * HALF} 0 Z"/></clipPath></defs>
+          <path d="M10 820 Q 560 810 1120 822" stroke="var(--ink)" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <g class="bottles"></g><g class="tubes"></g>
+          <g class="dropper" style="transition: transform .32s cubic-bezier(.16,1,.3,1); transform: translate(-200px, -40px)">
+            <path d="M-14 30 h28 v70 l-8 30 h-12 l-8 -30 z" fill="var(--box)" stroke="var(--ink)" stroke-width="5" stroke-linejoin="round"/>
+            <path class="bulb" d="M-20 30 q0 -40 20 -40 q20 0 20 40 z" fill="var(--hl-pink)" stroke="var(--ink)" stroke-width="5"/>
+            <circle class="drop" cx="0" cy="138" r="9" fill="var(--clear)" stroke="var(--ink)" stroke-width="3" opacity="0"/>
+          </g>
+        </svg></div>
+        <div class="panel">
+          <ol class="guide">${cfg.steps.map((s, i) => `<li data-k="${i + 1}">${s.text}</li>`).join('')}</ol>
+          <div class="lab-btns"><button class="btn primary step-btn" type="button">ทำขั้นนี้ให้</button><button class="btn reset-btn" type="button">เริ่มใหม่</button></div>
+        </div>`;
+      const svg = root.querySelector('svg'), bottlesG = svg.querySelector('.bottles'), tubesG = svg.querySelector('.tubes');
+      cfg.bottles.forEach((b, j) => {
+        const x = BX(j), g = el('g', { class: 'bottle-btn', role: 'button', tabindex: 0, 'data-r': b.key, 'aria-label': 'หยด ' + b.name }, bottlesG);
+        el('path', { d: `M${x - 22} 560 h44 v34 h-44 z`, fill: b.cap, stroke: 'var(--ink)', 'stroke-width': 5 }, g);
+        el('path', { class: 'bottle-body', d: `M${x - 26} 594 h52 v16 q38 16 38 54 v122 q0 22 -22 22 h-84 q-22 0 -22 -22 v-122 q0 -38 38 -54 z`, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+        el('path', { d: `M${x - 56} 726 h112 v58 q0 12 -12 12 h-88 q-12 0 -12 -12 z`, fill: b.liquid, opacity: .9 }, g);
+        el('rect', { class: 'bottle-label-bg', x: x - 70, y: 640, width: 140, height: 76, rx: 10, fill: 'var(--box)', stroke: 'var(--ink)', 'stroke-width': 3 }, g);
+        const t1 = el('text', { x, y: 670, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 700, 'font-size': 19, fill: 'var(--ink)' }, g);
+        t1.innerHTML = b.label;
+        const t2 = el('text', { x, y: 698, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 500, 'font-size': 16, fill: 'var(--ink)' }, g);
+        t2.textContent = b.sub || '';
+        const act = () => { if (!busy && !running) addDrops(sel, b.key, 1); };
+        g.addEventListener('click', act);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); act(); } });
+      });
+      cfg.tubes.forEach((tb, i) => {
+        const g = el('g', { class: 'tube-btn', role: 'button', tabindex: 0, 'aria-label': 'เลือกหลอด ' + tb.name, 'data-i': i }, tubesG);
+        const pos = el('g', { transform: `translate(${TX(i)} ${TOP})` }, g);
+        const inner = el('g', { class: 'tube-inner' }, pos);
+        el('rect', { class: 'tube-sel', x: -HALF - 18, y: -22, width: 2 * HALF + 36, height: H + HALF + 40, rx: 30, fill: 'none', stroke: 'var(--pink-ink)', 'stroke-width': 5, 'stroke-dasharray': '16 12', opacity: 0 }, inner);
+        const liq = el('g', { 'clip-path': `url(#${cfg.id}-clip)` }, inner);
+        el('rect', { class: 'liq', x: -HALF - 4, y: H + HALF, width: 2 * HALF + 8, height: 0, fill: 'transparent' }, liq);
+        el('path', { d: `M${-HALF} 0 V${H} a${HALF} ${HALF} 0 0 0 ${2 * HALF} 0 V0`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 6, 'stroke-linecap': 'round' }, inner);
+        el('path', { d: `M${-HALF - 10} 0 h${2 * HALF + 20}`, stroke: 'var(--ink)', 'stroke-width': 6, 'stroke-linecap': 'round' }, inner);
+        const lb = el('text', { x: 0, y: H + HALF + 64, 'text-anchor': 'middle', 'font-family': 'Sriracha', 'font-size': 32, fill: 'var(--ink)' }, inner); lb.innerHTML = tb.label;
+        el('text', { class: 'cname', x: 0, y: H + HALF + 100, 'text-anchor': 'middle', 'font-family': 'Bai Jamjuree', 'font-weight': 700, 'font-size': 22, fill: 'var(--ink)' }, inner);
+        const choose = () => { sel = i; draw(); };
+        g.addEventListener('click', choose);
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); choose(); } });
+      });
+      root.querySelector('.step-btn').addEventListener('click', runStep);
+      root.querySelector('.reset-btn').addEventListener('click', () => { if (busy || running) return; fresh(); draw(); });
+      fresh(); draw();
+    }
+
+    const currentStep = () => { const k = cfg.steps.findIndex(s => !s.done(tubes)); return k < 0 ? cfg.steps.length : k; };
+    function draw() {
+      tubes.forEach((t, i) => {
+        const g = root.querySelector(`.tube-btn[data-i="${i}"]`), c = colour(t);
+        const h = Math.min(1, total(t) / CAP) * (H + 20);
+        const liq = g.querySelector('.liq');
+        liq.setAttribute('y', H + HALF - h); liq.setAttribute('height', h + 2);
+        liq.setAttribute('fill', c ? c[0] : 'transparent');
+        g.querySelector('.cname').textContent = c ? c[1] : 'หลอดว่าง';
+        g.classList.toggle('selected', i === sel);
+      });
+      const k = currentStep();
+      root.querySelectorAll('.guide li').forEach((li, i) => { li.classList.toggle('done', i < k); li.classList.toggle('now', i === k); });
+      const btn = root.querySelector('.step-btn');
+      btn.disabled = busy || running || k >= cfg.steps.length || !cfg.steps[k].actions.length;
+    }
+    // one animated drop over tube ti, then n drops of reagent key are counted in
+    function addDrops(ti, key, n, then) {
+      busy = true; sel = ti; draw();
+      const svg = root.querySelector('svg'), dropper = svg.querySelector('.dropper'), drop = svg.querySelector('.drop');
+      const b = cfg.bottles.find(x => x.key === key);
+      dropper.style.transform = `translate(${TX(ti)}px, -40px)`;
+      svg.querySelector('.bulb').setAttribute('fill', b.cap);
+      drop.setAttribute('fill', b.liquid);
+      const t = tubes[ti], fillTop = TOP + H + HALF - Math.min(1, total(t) / CAP) * (H + 20);
+      setTimeout(() => {
+        drop.style.transition = 'none'; drop.setAttribute('opacity', 1); drop.style.transform = 'translateY(0)';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          drop.style.transition = 'transform .3s cubic-bezier(.55,0,1,.45)';
+          drop.style.transform = `translateY(${Math.max(40, fillTop - 98)}px)`;
+        }));
+        setTimeout(() => {
+          drop.setAttribute('opacity', 0);
+          t[key] = (t[key] || 0) + n;
+          const inner = root.querySelector(`.tube-btn[data-i="${ti}"] .tube-inner`);
+          inner.classList.remove('shake'); void inner.getBBox(); inner.classList.add('shake');
+          busy = false; draw();
+          then && setTimeout(then, 220);
+        }, 340);
+      }, 260);
+    }
+    function runStep() {
+      if (busy || running) return;
+      const k = currentStep(); if (k >= cfg.steps.length) return;
+      // only add what this step still needs, so a half-done step can be finished
+      const todo = cfg.steps[k].actions.map(([ti, key, n]) => [ti, key, n - (tubes[ti][key] || 0)]).filter(a => a[2] > 0);
+      running = true;
+      const next = () => { const a = todo.shift(); if (a) addDrops(a[0], a[1], a[2], next); else { running = false; draw(); } };
+      next();
+    }
+    return { enter: build };
+  }
+
+  const feBottles = {
+    fe3: { key: 'fe3', name: 'Fe(NO₃)₃', label: 'Fe(NO<tspan baseline-shift="sub" font-size="13">3</tspan>)<tspan baseline-shift="sub" font-size="13">3</tspan>', sub: '0.05 mol/dm³', cap: 'var(--fe3-cap)', liquid: 'var(--fe3)' },
+    ki: { key: 'ki', name: 'KI', label: 'KI', sub: '0.05 mol/dm³', cap: 'var(--box)', liquid: 'var(--clear)' },
+    fcn: { key: 'fcn', name: 'K₃Fe(CN)₆', label: 'K<tspan baseline-shift="sub" font-size="13">3</tspan>Fe(CN)<tspan baseline-shift="sub" font-size="13">6</tspan>', sub: '0.5 mol/dm³', cap: 'var(--fcn)', liquid: 'var(--fcn)' },
+    starch: { key: 'starch', name: 'น้ำแป้งสุก', label: 'น้ำแป้งสุก', sub: '', cap: 'var(--box)', liquid: 'var(--starch-sol)' },
+    scn: { key: 'scn', name: 'NH₄SCN', label: 'NH<tspan baseline-shift="sub" font-size="13">4</tspan>SCN', sub: '0.5 mol/dm³', cap: 'var(--hl-pink)', liquid: 'var(--clear)' },
+    fe2: { key: 'fe2', name: '(NH₄)₂Fe(SO₄)₂', label: '(NH<tspan baseline-shift="sub" font-size="13">4</tspan>)<tspan baseline-shift="sub" font-size="13">2</tspan>Fe(SO<tspan baseline-shift="sub" font-size="13">4</tspan>)<tspan baseline-shift="sub" font-size="13">2</tspan>', sub: '0.05 mol/dm³', cap: 'var(--fe2-cap)', liquid: 'var(--fe2)' },
+    i2: { key: 'i2', name: 'ไอโอดีนในเอทานอล', label: 'I<tspan baseline-shift="sub" font-size="13">2</tspan> ในเอทานอล', sub: '', cap: 'var(--i2)', liquid: 'var(--i2)' },
+    w: { key: 'w', name: 'น้ำกลั่น', label: 'น้ำกลั่น', sub: '', cap: 'var(--box)', liquid: 'var(--clear)' },
+    hpo4: { key: 'hpo4', name: 'Na₂HPO₄', label: 'Na<tspan baseline-shift="sub" font-size="13">2</tspan>HPO<tspan baseline-shift="sub" font-size="13">4</tspan>', sub: '0.5 mol/dm³', cap: 'var(--hl-teal)', liquid: 'var(--clear)' },
+  };
+  const LABS = {
+    fe1: makeFeLab({
+      id: 'fe1',
+      tubes: [{ name: 'Fe(NO₃)₃ เทียบสี', label: 'Fe<tspan baseline-shift="super" font-size="20">3+</tspan>' }, { name: 'KI เทียบสี', label: 'KI' },
+        { name: '1', label: '1' }, { name: '2', label: '2' }, { name: '3', label: '3' }, { name: '4', label: '4' }],
+      bottles: [feBottles.fe3, feBottles.ki, feBottles.fcn, feBottles.starch, feBottles.scn],
+      steps: [
+        { text: 'หลอดเทียบสี: Fe(NO₃)₃ และ KI ชนิดละ 5 หยด', actions: [[0, 'fe3', 5], [1, 'ki', 5]], done: t => t[0].fe3 >= 5 && t[1].ki >= 5 },
+        { text: 'หลอด 1–4: Fe(NO₃)₃ 5 หยด + KI 10 หยด', actions: [2, 3, 4, 5].flatMap(i => [[i, 'fe3', 5], [i, 'ki', 10]]), done: t => [2, 3, 4, 5].every(i => t[i].fe3 >= 5 && t[i].ki >= 10) },
+        { text: 'หลอด 2 + K₃Fe(CN)₆ · หลอด 3 + น้ำแป้งสุก · หลอด 4 + NH₄SCN (2 หยด)', actions: [[3, 'fcn', 2], [4, 'starch', 2], [5, 'scn', 2]], done: t => t[3].fcn >= 2 && t[4].starch >= 2 && t[5].scn >= 2 },
+        { text: 'เปรียบเทียบสีหลอด 2–4 กับหลอด 1', actions: [], done: () => false },
+      ],
+    }),
+    fe2: makeFeLab({
+      id: 'fe2',
+      tubes: [{ name: 'Fe²⁺ เทียบสี', label: 'Fe<tspan baseline-shift="super" font-size="20">2+</tspan>' }, { name: 'I₂ เทียบสี', label: 'I<tspan baseline-shift="sub" font-size="20">2</tspan>' }, { name: 'สารผสม', label: 'สารผสม' }],
+      bottles: [feBottles.fe2, feBottles.i2, feBottles.scn],
+      steps: [
+        { text: 'หลอดเทียบสี: (NH₄)₂Fe(SO₄)₂ และ I₂ ชนิดละ 5 หยด', actions: [[0, 'fe2', 5], [1, 'i2', 5]], done: t => t[0].fe2 >= 5 && t[1].i2 >= 5 },
+        { text: 'หลอดผสม: (NH₄)₂Fe(SO₄)₂ 10 หยด + I₂ 5 หยด', actions: [[2, 'fe2', 10], [2, 'i2', 5]], done: t => t[2].fe2 >= 10 && t[2].i2 >= 5 },
+        { text: 'หลอดผสม + NH₄SCN 2 หยด', actions: [[2, 'scn', 2]], done: t => t[2].scn >= 2 },
+        { text: 'สังเกตและบันทึกผล', actions: [], done: () => false },
+      ],
+    }),
+    conc: makeFeLab({
+      id: 'conc', cap: 12, colour: scnColour,
+      tubes: ['1', '2', '3', '4'].map(t => ({ name: t, label: t })),
+      bottles: [feBottles.w, feBottles.fe3, feBottles.scn, feBottles.hpo4],
+      steps: [
+        { text: 'หลอด 1–4: น้ำกลั่น 5 หยด + Fe(NO₃)₃ 1 หยด + NH₄SCN 1 หยด', actions: [0, 1, 2, 3].flatMap(i => [[i, 'w', 5], [i, 'fe3', 1], [i, 'scn', 1]]), done: t => t.every(x => x.w >= 5 && x.fe3 >= 1 && x.scn >= 1) },
+        { text: 'หลอด 2 + Fe(NO₃)₃ · หลอด 3 + NH₄SCN · หลอด 4 + Na₂HPO₄ (2 หยด)', actions: [[1, 'fe3', 3], [2, 'scn', 3], [3, 'hpo4', 2]], done: t => t[1].fe3 >= 3 && t[2].scn >= 3 && t[3].hpo4 >= 2 },
+        { text: 'เปรียบเทียบสีหลอด 2–4 กับหลอด 1', actions: [], done: () => false },
+      ],
+    }),
+  };
+
+  // procedure figures for topic 2: small row of labelled tubes with droppers over the ones being filled
+  function figSVG(tubesSpec, drops, caption) {
+    const w = 20 + 58 * tubesSpec.length;
+    let g = '';
+    tubesSpec.forEach((tb, i) => {
+      const x = 38 + 58 * i;
+      if (tb.q) g += `<path d="M${x - 15} 84 H${x + 15} V118 a15 15 0 0 1 -30 0 Z" fill="var(--rule)"/><text x="${x}" y="122" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="28" fill="var(--ink)">?</text>`;
+      else if (tb.fill) g += `<path d="M${x - 15} 80 H${x + 15} V118 a15 15 0 0 1 -30 0 Z" fill="${tb.fill}"/>`;
+      g += `<path d="M${x - 19} 48 V118 a19 19 0 0 0 38 0 V48" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`;
+      g += `<text x="${x}" y="166" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="20" fill="var(--ink)">${tb.t}</text>`;
+    });
+    drops.forEach(([i, c]) => {
+      const x = 38 + 58 * i;
+      g += `<path d="M${x - 9} 14 q0 -14 9 -14 q9 0 9 14 z" fill="${c}" stroke="var(--ink)" stroke-width="3"/><path d="M${x - 6} 14 h12 v18 l-4 10 h-4 l-4 -10 z" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/>`;
+    });
+    return `<svg viewBox="0 0 ${w} 172" style="width:${Math.round(w * .7)}px;height:120px" aria-hidden="true">${g}</svg><span class="proc-what">${caption}</span>`;
+  }
+  const four = ['1', '2', '3', '4'];
+  const FIGS = {
+    'p1-1': () => figSVG([{ t: 'Fe³⁺' }, { t: 'KI' }], [[0, 'var(--fe3-cap)'], [1, 'var(--box)']], 'ชนิดละ 5 หยด<br>เก็บไว้เทียบสี'),
+    'p1-2': () => figSVG(four.map(t => ({ t })), [[0, 'var(--fe3-cap)'], [1, 'var(--fe3-cap)'], [2, 'var(--fe3-cap)'], [3, 'var(--fe3-cap)']], 'Fe(NO₃)₃ 5 หยด<br>+ KI 10 หยด'),
+    'p1-3': () => figSVG(four.map(t => ({ t, q: true })), [[1, 'var(--fcn)'], [2, 'var(--box)'], [3, 'var(--hl-pink)']], 'หลอด 2, 3, 4<br>+ สารทดสอบ 2 หยด'),
+    'p1-4': () => figSVG(four.map(t => ({ t, q: true })), [], 'เทียบสี<br>กับหลอด 1'),
+    'p2-1': () => figSVG([{ t: 'Fe²⁺' }, { t: 'I₂' }], [[0, 'var(--fe2-cap)'], [1, 'var(--i2)']], 'ชนิดละ 5 หยด<br>เก็บไว้เทียบสี'),
+    'p2-2': () => figSVG([{ t: 'ผสม' }], [[0, 'var(--fe2-cap)']], 'Fe²⁺ 10 หยด<br>+ I₂ 5 หยด'),
+    'p2-3': () => figSVG([{ t: 'ผสม', q: true }], [[0, 'var(--hl-pink)']], '+ NH₄SCN 2 หยด'),
+    'c-1': () => figSVG(four.map(t => ({ t, fill: 'color-mix(in srgb, var(--fescn) 45%, var(--clear))' })), [0, 1, 2, 3].map(i => [i, 'var(--fe3-cap)']), 'น้ำ 5 หยด + Fe³⁺ 1<br>+ SCN⁻ 1 หยด'),
+    'c-2': () => figSVG(four.map(t => ({ t, q: t !== '1' })), [[1, 'var(--fe3-cap)'], [2, 'var(--hl-pink)'], [3, 'var(--hl-teal)']], 'หลอด 2, 3, 4<br>+ สาร 2 หยด'),
+    'c-3': () => figSVG(four.map(t => ({ t, q: true })), [], 'เทียบสี<br>กับหลอด 1'),
+  };
+  document.querySelectorAll('[data-fig]').forEach(el => { el.innerHTML = FIGS[el.dataset.fig](); });
+
+  /* ---------- dynamic equilibrium box (topic 3): particles keep converting both ways ---------- */
+  const DynSim = (() => {
+    const N = 40, KF = 0.004, KR = 0.002;           // per-frame chance per particle → settles near A:B = 1:2
+    const W = 760, H = 320, R = 14, NS = 'http://www.w3.org/2000/svg';
+    const $ = id => document.getElementById(id);
+    const dots = $('dynDots');
+    if (!dots) return { start() {}, stop() {} };
+    const fx = $('dynFx'), lineA = $('dynLineA'), lineB = $('dynLineB'), eqLine = $('dynEqLine');
+    let ps, raf = 0, accF, accR, hist, lastSample, t0, rateF, rateR, eqSince, eqAt, tracked, trackFlips;
+
+    function reset() {
+      dots.innerHTML = ''; fx.innerHTML = '';
+      accF = accR = 0; hist = []; lastSample = 0; t0 = performance.now(); rateF = rateR = 0; eqSince = 0; eqAt = null; trackFlips = 0;
+      ps = Array.from({ length: N }, (_, i) => {
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('r', R); c.setAttribute('stroke', 'var(--ink)'); c.setAttribute('stroke-width', 3);
+        dots.appendChild(c);
+        const a = Math.random() * Math.PI * 2;
+        return { x: 30 + Math.random() * (W - 60), y: 30 + Math.random() * (H - 60), vx: Math.cos(a) * 1.4, vy: Math.sin(a) * 1.4, b: false, el: c };
+      });
+      tracked = ps[0];
+      const ring = document.createElementNS(NS, 'circle');
+      ring.setAttribute('r', R + 7); ring.setAttribute('fill', 'none'); ring.setAttribute('stroke', 'var(--paper)'); ring.setAttribute('stroke-width', 5);
+      ring.id = 'dynRing'; dots.insertBefore(ring, tracked.el);
+      eqLine.setAttribute('opacity', 0);
+      $('dynStatus').textContent = 'กำลังเข้าสู่สมดุล…'; $('dynStatus').classList.remove('eq');
+      paint(performance.now());
+    }
+    // a short-lived ring + arrow where a particle changed, coloured by direction
+    function burst(p, fwd) {
+      const col = fwd ? 'var(--teal-ink)' : 'var(--pink-ink)';
+      const g = document.createElementNS(NS, 'g');
+      g.innerHTML = `<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="none" stroke="${col}" stroke-width="4"/>` +
+        `<text x="${p.x}" y="${p.y - 22}" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="26" fill="${col}">${fwd ? '→' : '←'}</text>`;
+      g.style.transition = 'opacity .9s ease-out, transform .9s ease-out'; g.style.transformOrigin = `${p.x}px ${p.y}px`;
+      fx.appendChild(g);
+      requestAnimationFrame(() => { g.style.opacity = 0; g.style.transform = 'scale(1.8)'; });
+      setTimeout(() => g.remove(), 950);
+    }
+    function paint(now) {
+      let nB = 0;
+      ps.forEach(p => {
+        if (p.b) nB++;
+        p.el.setAttribute('cx', p.x.toFixed(1)); p.el.setAttribute('cy', p.y.toFixed(1));
+        p.el.setAttribute('fill', p.b ? 'var(--pink-ink)' : 'var(--teal-ink)');
+      });
+      const ring = $('dynRing'); ring.setAttribute('cx', tracked.x.toFixed(1)); ring.setAttribute('cy', tracked.y.toFixed(1));
+      const nA = N - nB;
+      $('dynA').textContent = nA; $('dynB').textContent = nB;
+      // rates follow the amounts present (smoothed), so the two bars meet exactly when the counts stop drifting
+      rateF += (nA * KF * 60 - rateF) * 0.05; rateR += (nB * KR * 60 - rateR) * 0.05;
+      const max = N * KF * 60;
+      $('dynBarF').style.width = (100 * rateF / max) + '%'; $('dynBarR').style.width = (100 * rateR / max) + '%';
+      $('dynTrack').textContent = `◎ ตัวที่มีวงขาว เปลี่ยนไปแล้ว ${trackFlips} ครั้ง`;
+      // equilibrium = rates within one particle's worth for 1.5 s
+      if (Math.abs(nA * KF - nB * KR) <= KF * 1.01) { if (!eqSince) eqSince = now; } else eqSince = 0;
+      if (eqSince && now - eqSince > 1500 && eqAt === null) {
+        eqAt = (eqSince - t0) / 1000;
+        $('dynStatus').textContent = 'สมดุลแล้ว! จำนวนคงที่ แต่ยังเปลี่ยนไปมาตลอด';
+        $('dynStatus').classList.add('eq');
+      }
+      // live count–time chart over a 30 s window
+      if (now - lastSample > 250) {
+        lastSample = now; hist.push([(now - t0) / 1000, nA, nB]);
+        const tEnd = Math.max(30, hist[hist.length - 1][0]), tStart = tEnd - 30;
+        hist = hist.filter(h => h[0] >= tStart - 1);
+        const X = t => 40 + (t - tStart) / 30 * 380, Y = n => 160 - n / N * 145;
+        lineA.setAttribute('points', hist.map(h => `${X(h[0]).toFixed(1)},${Y(h[1]).toFixed(1)}`).join(' '));
+        lineB.setAttribute('points', hist.map(h => `${X(h[0]).toFixed(1)},${Y(h[2]).toFixed(1)}`).join(' '));
+        if (eqAt !== null && eqAt >= tStart) { eqLine.setAttribute('d', `M${X(eqAt).toFixed(1)} 10 V160`); eqLine.setAttribute('opacity', 1); }
+        else eqLine.setAttribute('opacity', 0);
+      }
+    }
+    function frame() {
+      const now = performance.now();
+      ps.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 22 || p.x > W - 22) p.vx *= -1;
+        if (p.y < 22 || p.y > H - 22) p.vy *= -1;
+      });
+      // expected changes this frame are proportional to how much of each substance is left
+      const As = ps.filter(p => !p.b), Bs = ps.filter(p => p.b);
+      accF += As.length * KF; accR += Bs.length * KR;
+      // the tracked particle takes its turn often enough that its back-and-forth is visible
+      const pick = (list, fwd) => {
+        const i = list.includes(tracked) && Math.random() < 0.08 ? list.indexOf(tracked) : Math.floor(Math.random() * list.length);
+        const p = list.splice(i, 1)[0]; if (!p) return;
+        p.b = fwd; burst(p, fwd); if (p === tracked) trackFlips++;
+      };
+      while (accF >= 1) { accF -= 1; pick(As, true); }
+      while (accR >= 1) { accR -= 1; pick(Bs, false); }
+      paint(now);
+      raf = requestAnimationFrame(frame);
+    }
+    $('dynReset').addEventListener('click', e => { e.stopPropagation(); reset(); });
+    reset();
+    return {
+      start() { if (!raf && !matchMedia('(prefers-reduced-motion: reduce)').matches) raf = requestAnimationFrame(frame); },
+      stop() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  })();
+
+  /* ---------- syringe (topic 9): 2NO₂ ⇌ N₂O₄ in a sealed syringe; volume set by the plunger ----------
+     moles: N₂O₄ = m, NO₂ = 3 − 2m (nitrogen conserved); K = [N₂O₄]/[NO₂]² = 0.3, so V = 1 settles at [NO₂] ≈ 1.55, [N₂O₄] ≈ 0.72 (the two lines never meet).
+     dm/dt ∝ V·([NO₂]² − [N₂O₄]/K). The plunger moves faster than the reaction, so the colour first jumps, then drifts. */
+  const SyrSim = (() => {
+    const $ = id => document.getElementById(id);
+    const svg = $('syrSvg');
+    if (!svg) return { start() {}, stop() {} };
+    const X0 = 64, LEN = 600, VMIN = 0.5, VMAX = 1, K = 0.3, KRATE = 0.04, SCALE = 8, T_WIN = 24;
+    const M0 = (() => { const c1 = (-1 + Math.sqrt(1 + 24 * K)) / (4 * K); return K * c1 * c1; })();   // equilibrium N₂O₄ at V = 1
+    const gas = $('syrGas'), dotsG = $('syrDots'), plunger = $('syrPlunger'), l1 = $('syrL1'), l2 = $('syrL2'), marks = $('syrMarks');
+    let V, Vt, m, t, hist, raf = 0, last = 0, ps, events, lastSample, mode;
+    const xp = v => X0 + LEN * v;
+    const rnd = () => ({ x: X0 + 16 + Math.random() * (LEN * V - 36), y: 72 + Math.random() * 106, vx: (Math.random() - .5) * 2.4, vy: (Math.random() - .5) * 2.4 });
+
+    function setStatus(txt, eq) { const el = $('syrStatus'); el.textContent = txt; el.classList.toggle('eq', eq); }
+    function reset() {
+      V = Vt = 1; m = M0; t = 0; hist = []; events = []; lastSample = -1; mode = '';
+      ps = []; marks.innerHTML = '';
+      setStatus('ลากก้านหรือกดปุ่ม แล้วสังเกตสี', false);
+      sync(); paint();
+    }
+    // keep particles in step with the rounded mole numbers: two NO₂ join into one N₂O₄ and split back
+    function sync() {
+      const n2 = Math.round(m * SCALE), n1 = 3 * SCALE - 2 * n2;
+      let d = ps.filter(p => p.d).length, s1 = ps.length - d;
+      while (d < n2 && s1 >= 2) {
+        const a = ps.splice(ps.findIndex(p => !p.d), 1)[0]; ps.splice(ps.findIndex(p => !p.d), 1);
+        ps.push({ ...a, d: true }); d++; s1 -= 2;
+      }
+      while (d > n2) {
+        const a = ps.splice(ps.findIndex(p => p.d), 1)[0];
+        ps.push({ ...a, d: false }, { ...rnd(), x: a.x + 12, y: a.y, d: false }); d--; s1 += 2;
+      }
+      while (s1 < n1) { ps.push({ ...rnd(), d: false }); s1++; }
+      while (s1 > n1) { ps.splice(ps.findIndex(p => !p.d), 1); s1--; }
+      while (d < n2) { ps.push({ ...rnd(), d: true }); d++; }
+    }
+    function drawDots() {
+      dotsG.innerHTML = ps.map(p => p.d
+        ? `<circle cx="${(p.x - 8).toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/><circle cx="${(p.x + 8).toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/>`
+        : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="10" fill="var(--no2)" stroke="var(--ink)" stroke-width="3"/>`).join('');
+    }
+    function paint() {
+      const c1 = (3 - 2 * m) / V, x = xp(V);
+      gas.setAttribute('width', (x - X0).toFixed(1));
+      gas.setAttribute('opacity', Math.min(.95, c1 * 0.28).toFixed(3));   // the colour follows [NO₂]
+      plunger.setAttribute('transform', `translate(${x.toFixed(1)} 0)`);
+      $('syrP').textContent = '×' + ((3 - m) / V / (3 - M0)).toFixed(2);          // total gas moles / V, relative to the start
+      drawDots();
+      const tEnd = Math.max(T_WIN, t), tStart = tEnd - T_WIN;
+      const X = tt => 60 + (tt - tStart) / T_WIN * 575, Y = c => 420 - c / 3.2 * 330;
+      const h = hist.filter(q => q[0] >= tStart);
+      l1.setAttribute('points', h.map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' '));
+      l2.setAttribute('points', h.map(q => `${X(q[0]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(' '));
+      marks.innerHTML = events.filter(e => e[0] >= tStart).map(e =>
+        `<path d="M${X(e[0]).toFixed(1)} 76 V420" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="8 7"/><text x="${X(e[0]).toFixed(1)}" y="100" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="22" fill="var(--pink-ink)">${e[1]}</text>`).join('');
+    }
+    function frame(now) {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; t += dt;
+      const vPrev = V;
+      V += Math.sign(Vt - V) * Math.min(Math.abs(Vt - V), dt * 1.8);      // the plunger travels in ~0.3 s
+      for (let i = 0; i < 4; i++) {
+        const c1 = (3 - 2 * m) / V, c2 = m / V;
+        m = Math.min(1.499, Math.max(0, m + KRATE * V * (c1 * c1 - c2 / K) * dt / 4));
+      }
+      if (V !== vPrev) ps.forEach(p => { p.x = X0 + (p.x - X0) * V / vPrev; });
+      const right = xp(V) - 16;
+      ps.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < X0 + 16) { p.x = X0 + 16; p.vx = Math.abs(p.vx); }
+        if (p.x > right) { p.x = right; p.vx = -Math.abs(p.vx); }
+        if (p.y < 70 || p.y > 180) p.vy *= -1;
+      });
+      sync();
+      if (t - lastSample >= 0.1) { lastSample = t; hist.push([t, (3 - 2 * m) / V, m / V]); hist = hist.filter(q => q[0] >= t - T_WIN - 1); }
+      // settled when the plunger is still and the net reaction has (almost) stopped
+      const c1 = (3 - 2 * m) / V;
+      if (mode && V === Vt && Math.abs(c1 * c1 - m / V / K) < 0.02)
+        setStatus(mode === 'push' ? 'สมดุลใหม่: สีเข้มกว่าเดิม แต่จางกว่าตอนกดทันที' : 'สมดุลใหม่: สีจางกว่าเดิม แต่เข้มกว่าตอนดึงทันที', true);
+      paint();
+      raf = requestAnimationFrame(frame);
+    }
+    function setV(v) {
+      v = Math.min(VMAX, Math.max(VMIN, v));
+      if (Math.abs(v - Vt) < 0.02) return;
+      const push = v < Vt; Vt = v; mode = push ? 'push' : 'pull';
+      events.push([t, push ? 'กด' : 'ดึง']);
+      setStatus(push ? 'กดก้าน → ความดันเพิ่ม สีเข้มขึ้นทันที แล้วค่อย ๆ จางลง (NO₂ → N₂O₄)' : 'ดึงก้าน → ความดันลด สีจางลงทันที แล้วค่อย ๆ เข้มขึ้น (N₂O₄ → NO₂)', false);
+    }
+    $('syrPush').addEventListener('click', e => { e.stopPropagation(); setV(VMIN); });
+    $('syrPull').addEventListener('click', e => { e.stopPropagation(); setV(VMAX); });
+    $('syrReset').addEventListener('click', e => { e.stopPropagation(); reset(); });
+    // drag the plunger handle; each new position counts as one push or pull
+    let grab = null, dragV = null;
+    const svgX = ev => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()).x; };
+    plunger.addEventListener('pointerdown', ev => { ev.stopPropagation(); grab = svgX(ev) - xp(V); dragV = Vt; plunger.setPointerCapture(ev.pointerId); plunger.style.cursor = 'grabbing'; });
+    plunger.addEventListener('pointermove', ev => { if (grab === null) return; dragV = Math.min(VMAX, Math.max(VMIN, (svgX(ev) - grab - X0) / LEN)); Vt = dragV; });
+    plunger.addEventListener('pointerup', () => { if (grab === null) return; grab = null; plunger.style.cursor = 'grab'; const v = Vt; Vt = V; setV(v); mirror({ kind: 'syr', v }); });
+    plunger.addEventListener('click', e => e.stopPropagation());
+    reset();
+    return {
+      setV,
+      start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } },
+      stop() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  })();
+
+  /* ---------- water bath (topic 9): sealed tube of 2NO₂ ⇌ N₂O₄ + heat; temperature changes K ----------
+     Illustrative K (not measured data): 0 °C 0.8, 25 °C 0.3, 80 °C 0.05, so [NO₂] stays above [N₂O₄] and the lines never meet.
+     Moles as in the syringe: N₂O₄ = m, NO₂ = 3 − 2m, volume fixed at 1. The bath changes T gradually, so the colour drifts. */
+  const TmpSim = (() => {
+    const $ = id => document.getElementById(id);
+    const svg = $('tmpSvg');
+    if (!svg) return { start() {}, stop() {} };
+    const PTS = [[0, Math.log(0.8)], [25, Math.log(0.3)], [80, Math.log(0.05)]], SCALE = 6, KRATE = 0.12, T_WIN = 24;
+    const lnK = T => { const [a, b] = T <= 25 ? [PTS[0], PTS[1]] : [PTS[1], PTS[2]]; return a[1] + (b[1] - a[1]) * (T - a[0]) / (b[0] - a[0]); };
+    const eqM = K => { const c1 = (-1 + Math.sqrt(1 + 24 * K)) / (4 * K); return K * c1 * c1; };
+    const BOX = { x0: 376, x1: 424, y0: 62, y1: 352 };
+    const gas = $('tmpGas'), dotsG = $('tmpDots'), l1 = $('tmpL1'), l2 = $('tmpL2'), marks = $('tmpMarks');
+    let T, Tt, m, t, hist, events, raf = 0, last = 0, lastSample, ps, mode;
+    const rnd = () => ({ x: BOX.x0 + Math.random() * (BOX.x1 - BOX.x0), y: BOX.y0 + Math.random() * (BOX.y1 - BOX.y0), vx: (Math.random() - .5) * 2.4, vy: (Math.random() - .5) * 2.4 });
+
+    function setStatus(txt, eq) { const el = $('tmpStatus'); el.textContent = txt; el.classList.toggle('eq', eq); }
+    function reset() {
+      T = Tt = 25; m = eqM(Math.exp(lnK(25))); t = 0; hist = []; events = []; lastSample = -1; mode = ''; ps = [];
+      setStatus('เลือกน้ำแข็งหรือน้ำร้อน แล้วสังเกตสี', false);
+      sync(); paint();
+    }
+    // two NO₂ join into one N₂O₄ and split back, following the rounded mole numbers
+    function sync() {
+      const n2 = Math.round(m * SCALE), n1 = 3 * SCALE - 2 * n2;
+      let d = ps.filter(p => p.d).length, s1 = ps.length - d;
+      while (d < n2 && s1 >= 2) { const a = ps.splice(ps.findIndex(p => !p.d), 1)[0]; ps.splice(ps.findIndex(p => !p.d), 1); ps.push({ ...a, d: true }); d++; s1 -= 2; }
+      while (d > n2) { const a = ps.splice(ps.findIndex(p => p.d), 1)[0]; ps.push({ ...a, d: false }, { ...rnd(), x: a.x, y: a.y + 12, d: false }); d--; s1 += 2; }
+      while (s1 < n1) { ps.push({ ...rnd(), d: false }); s1++; }
+      while (s1 > n1) { ps.splice(ps.findIndex(p => !p.d), 1); s1--; }
+      while (d < n2) { ps.push({ ...rnd(), d: true }); d++; }
+    }
+    function paint() {
+      const c1 = 3 - 2 * m;
+      gas.setAttribute('opacity', Math.min(.95, c1 * 0.3).toFixed(3));        // the colour follows [NO₂]
+      dotsG.innerHTML = ps.map(p => p.d
+        ? `<circle cx="${p.x.toFixed(1)}" cy="${(p.y - 8).toFixed(1)}" r="8" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/><circle cx="${p.x.toFixed(1)}" cy="${(p.y + 8).toFixed(1)}" r="8" fill="var(--box)" stroke="var(--ink)" stroke-width="3"/>`
+        : `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="var(--no2)" stroke="var(--ink)" stroke-width="3"/>`).join('');
+      // bath and thermometer
+      const hot = Math.max(0, (T - 25) / 55), cold = Math.max(0, (25 - T) / 25);
+      $('tmpWaterHot').setAttribute('opacity', hot.toFixed(2)); $('tmpWaterCold').setAttribute('opacity', cold.toFixed(2));
+      $('tmpBubbles').setAttribute('opacity', hot.toFixed(2)); $('tmpPlate').setAttribute('opacity', hot.toFixed(2));
+      $('tmpSteam').setAttribute('opacity', hot.toFixed(2));
+      $('tmpIce').setAttribute('opacity', cold.toFixed(2));
+      const h = 30 + T / 100 * 220;
+      $('tmpMerc').setAttribute('y', (350 - h).toFixed(1)); $('tmpMerc').setAttribute('height', h.toFixed(1));
+      $('tmpT').textContent = Math.round(T) + ' °C';
+      $('tmpK').style.width = (100 * (lnK(T) - Math.log(0.03)) / (Math.log(1) - Math.log(0.03))).toFixed(1) + '%';
+      // graph
+      const tEnd = Math.max(T_WIN, t), tStart = tEnd - T_WIN;
+      const X = tt => 60 + (tt - tStart) / T_WIN * 575, Y = c => 380 - c / 3 * 300;
+      const hs = hist.filter(q => q[0] >= tStart);
+      l1.setAttribute('points', hs.map(q => `${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join(' '));
+      l2.setAttribute('points', hs.map(q => `${X(q[0]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(' '));
+      marks.innerHTML = events.filter(e => e[0] >= tStart).map(e =>
+        `<path d="M${X(e[0]).toFixed(1)} 76 V380" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="8 7"/><text x="${X(e[0]).toFixed(1)}" y="100" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="22" fill="var(--pink-ink)">${e[1]}</text>`).join('');
+    }
+    function frame(now) {
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0); last = now; t += dt;
+      T += (Tt - T) * Math.min(1, dt * 1.5);                                   // the bath warms / cools the tube over ~2 s
+      if (Math.abs(Tt - T) < 0.3) T = Tt;
+      const K = Math.exp(lnK(T));
+      for (let i = 0; i < 4; i++) { const c1 = 3 - 2 * m; m = Math.min(1.499, Math.max(0, m + KRATE * (c1 * c1 - m / K) * dt / 4)); }
+      ps.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < BOX.x0 || p.x > BOX.x1) { p.vx *= -1; p.x = Math.min(BOX.x1, Math.max(BOX.x0, p.x)); }
+        if (p.y < BOX.y0 || p.y > BOX.y1) { p.vy *= -1; p.y = Math.min(BOX.y1, Math.max(BOX.y0, p.y)); }
+      });
+      sync();
+      if (t - lastSample >= 0.1) { lastSample = t; hist.push([t, 3 - 2 * m, m]); hist = hist.filter(q => q[0] >= t - T_WIN - 1); }
+      const c1 = 3 - 2 * m;
+      if (mode && T === Tt && Math.abs(c1 * c1 - m / K) < 0.01) setStatus('สมดุลใหม่แล้ว: สีคงที่ (ค่า K เปลี่ยนไปตามอุณหภูมิ)', true);
+      paint();
+      raf = requestAnimationFrame(frame);
+    }
+    function setT(v, label, msg) {
+      if (v === Tt) return;
+      Tt = v; mode = label; events.push([t, label]); setStatus(msg, false);
+    }
+    $('tmpHot').addEventListener('click', e => { e.stopPropagation(); setT(80, 'ร้อน', 'แช่น้ำร้อน → สมดุลย้อนกลับ → NO₂ เพิ่ม สีเข้มขึ้น'); });
+    $('tmpCold').addEventListener('click', e => { e.stopPropagation(); setT(0, 'เย็น', 'แช่น้ำแข็ง → สมดุลไปข้างหน้า → N₂O₄ เพิ่ม สีจางลง'); });
+    $('tmpRoom').addEventListener('click', e => { e.stopPropagation(); setT(25, 'ห้อง', 'กลับสู่อุณหภูมิห้อง → สีกลับมาเหมือนตอนแรก'); });
+    reset();
+    return {
+      start() { if (!raf) { last = 0; raf = requestAnimationFrame(frame); } },
+      stop() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  })();
+
+  /* ---------- Haber conditions (topic 10): equilibrium % NH₃ (N₂ : H₂ = 1 : 3) vs pressure, widely cited textbook data ----------
+     The rate and cost bars are qualitative: rate rises with temperature (and a little with pressure), cost and danger with pressure. */
+  (() => {
+    const chart = document.getElementById('habChart');
+    if (!chart) return;
+    const PS = [10, 25, 50, 100, 200, 400];
+    const DATA = { 200: [50.7, 63.6, 73.5, 81.7, 89.0, 94.6], 300: [14.7, 27.4, 39.5, 52.5, 66.7, 79.7], 400: [3.9, 8.7, 15.3, 25.1, 38.7, 55.4], 500: [1.2, 2.9, 5.6, 10.6, 18.3, 31.9], 600: [0.5, 1.1, 2.3, 4.5, 8.8, 12.9] };
+    const COL = { 200: '#2f6db5', 300: 'var(--teal-ink)', 400: 'var(--no2)', 500: '#d9622b', 600: 'var(--pink-ink)' };
+    const X = p => 80 + p / 400 * 720, Y = y => 420 - y / 100 * 390;
+    let T = 400, P = 200;
+    const $ = id => document.getElementById(id);
+    $('habGrid').innerHTML = [0, 25, 50, 75, 100].map(y => `<path d="M80 ${Y(y)} H800" stroke="var(--rule)" stroke-width="2"/><text x="70" y="${Y(y) + 7}" text-anchor="end">${y}</text>`).join('')
+      + [0, 100, 200, 300, 400].map(p => `<text x="${X(p)}" y="446" text-anchor="middle">${p}</text>`).join('');
+    $('habLines').innerHTML = Object.keys(DATA).map(t => {
+      const d = DATA[t], pts = PS.map((p, i) => `${X(p).toFixed(1)},${Y(d[i]).toFixed(1)}`).join(' ');
+      return `<polyline points="${pts}" fill="none" stroke="${COL[t]}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`
+        + PS.map((p, i) => `<circle cx="${X(p).toFixed(1)}" cy="${Y(d[i]).toFixed(1)}" r="5" fill="${COL[t]}"/>`).join('')
+        + `<text x="${X(400) + 12}" y="${Y(d[5]) + 8}" font-family="Bai Jamjuree" font-weight="700" font-size="22" fill="${COL[t]}">${t} °C</text>`;
+    }).join('');
+    const btns = (host, list, unit, set) => {
+      $(host).innerHTML = list.map(v => `<button class="btn" type="button" data-v="${v}">${v} ${unit}</button>`).join(' ');
+      $(host).querySelectorAll('button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); set(+b.dataset.v); draw(); }));
+    };
+    btns('habT', Object.keys(DATA), '°C', v => { T = v; });
+    btns('habP', PS.slice(1), 'atm', v => { P = v; });
+    function draw() {
+      const y = DATA[T][PS.indexOf(P)];
+      $('habMark').innerHTML = `<path d="M${X(P)} 420 V${Y(y)} H80" stroke="var(--ink)" stroke-width="3" stroke-dasharray="8 6" fill="none"/><circle cx="${X(P)}" cy="${Y(y)}" r="13" fill="var(--hl-yellow)" stroke="var(--ink)" stroke-width="4"/>`;
+      $('habY').textContent = y.toFixed(1) + '%';
+      const rate = Math.exp(0.012 * (T - 600)) * Math.sqrt(P / 400), rmin = Math.exp(0.012 * -400) * Math.sqrt(25 / 400);
+      $('habRate').style.width = (100 * (Math.log(rate) - Math.log(rmin)) / -Math.log(rmin)).toFixed(1) + '%';
+      $('habCost').style.width = (100 * P / 400).toFixed(1) + '%';
+      $('habT').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === T));
+      $('habP').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === P));
+    }
+    draw();
+  })();
+
+  /* ---------- end-of-chapter graphs: concentration–time curves (same values as build/graph-exercises.ps1) ----------
+     series: [name, colour, start, events [t, jumpTo, settleTo]] with t as a 0..1 fraction of the time axis */
+  (() => {
+    const X0 = 80, X1 = 860, YB = 450, YT = 60, EASE = 0.12, NS = 'http://www.w3.org/2000/svg';
+    function line(series, ymax, cut) {
+      const X = f => X0 + f * (X1 - X0), Y = c => YB - c / ymax * (YB - YT);
+      return series.map(([name, col, c0, ev]) => {
+        let d = `M${X(0)} ${Y(c0)}`, c = c0;
+        const stop = cut === undefined ? 1 : cut;
+        for (const [t, j, v] of ev) {
+          if (t > stop) break;
+          d += ` H${X(t)}`;
+          if (t >= stop) { c = null; break; }
+          if (j !== c) d += ` V${Y(j)}`;
+          d += ` C${X(t + EASE * .25)} ${Y(j + (v - j) * .8)}, ${X(t + EASE * .6)} ${Y(v)}, ${X(t + EASE)} ${Y(v)}`;
+          c = v;
+        }
+        if (c !== null) d += ` H${X(stop)}`;
+        const lab = stop >= 1 ? `<text x="${X(1) + 12}" y="${Y(c) + 9}" font-family="Bai Jamjuree" font-weight="700" font-size="26" fill="${col}">${name}</text>` : '';
+        return `<path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="${X0 + 14}" y="${Y(c0) - 14}" font-family="Bai Jamjuree" font-weight="700" font-size="26" fill="${col}">${name}</text>` + lab;
+      }).join('');
+    }
+    function axes(marks, labels) {
+      const X = f => X0 + f * (X1 - X0);
+      return `<path d="M${X0} 20 V${YB} H${X1 + 20}" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round"/>`
+        + `<text x="30" y="250" transform="rotate(-90 30 250)" text-anchor="middle" font-family="Bai Jamjuree" font-weight="600" font-size="24" fill="var(--ink)">ความเข้มข้น (mol/L)</text>`
+        + `<text x="${X1 + 20}" y="492" text-anchor="end" font-family="Bai Jamjuree" font-weight="600" font-size="24" fill="var(--ink)">เวลา</text>`
+        + marks.map(([t, l]) => `<path d="M${X(t)} 30 V${YB}" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="10 8"/><text x="${X(t)}" y="484" text-anchor="middle" font-family="Bai Jamjuree" font-weight="700" font-size="26" fill="var(--pink-ink)">${l}</text>`).join('')
+        + labels.map(([t, l]) => `<text x="${X(t)}" y="40" font-family="Sriracha" font-size="28" fill="var(--ink-soft)">${l}</text>`).join('');
+    }
+    const H2 = ['H₂', 'var(--teal-ink)', 0.80, [[0.40, 0.80, 0.71]]], NH3 = ['NH₃', 'var(--pink-ink)', 0.55, [[0.40, 0.55, 0.61]]], N2 = ['N₂', '#2f6db5', 0.20, [[0.40, 0.45, 0.42]]];
+    document.querySelectorAll('svg.exg-n2').forEach(svg => {
+      svg.querySelector('.exg-base').innerHTML = axes([[0.40, 'เติม N₂']], [[0.06, 'สมดุลเริ่มต้น'], [0.64, 'สมดุลใหม่']]) + line([H2, NH3], 1.0, 0.40) + line([N2], 1.0);
+      const ans = svg.querySelector('.exg-ans');
+      if (ans) ans.innerHTML = line([H2, NH3], 1.0).replace(/<text x="94"[^>]*>[^<]*<\/text>/g, '');
+    });
+    document.querySelectorAll('svg.exg-co').forEach(svg => { svg.querySelector('.exg-base').innerHTML = axes([[0.22, 'A'], [0.50, 'B'], [0.78, 'C']], []) + line([
+      ['CO', '#2f6db5', 0.70, [[0.22, 1.05, 0.95], [0.50, 0.95, 0.89], [0.78, 0.89, 0.79]]],
+      ['COCl₂', 'var(--teal-ink)', 0.45, [[0.22, 0.675, 0.775], [0.50, 0.775, 0.835], [0.78, 0.835, 0.935]]],
+      ['Cl₂', 'var(--pink-ink)', 0.20, [[0.22, 0.30, 0.20], [0.50, 0.45, 0.39], [0.78, 0.39, 0.29]]],
+    ], 1.15); });
+  })();
+
+  /* ---------- end-of-chapter item 1 ([HI], [H₂] against time) and item 11 (A ⇌ 2B cooled at 15 s) ---------- */
+  (() => {
+    const T = (x, y, txt, o = '') => `<text x="${x}" y="${y}" font-family="Bai Jamjuree" font-weight="600" font-size="24" fill="var(--ink)" ${o}>${txt}</text>`;
+    const frame = (xs, ys, xl, yl) => `<path d="M80 20 V450 H860" stroke="var(--ink)" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      + xs.map(([x, l]) => `<path d="M${x} 450 v10" stroke="var(--ink)" stroke-width="3"/>` + T(x, 486, l, 'text-anchor="middle"')).join('')
+      + ys.map(([y, l]) => `<path d="M70 ${y} h10" stroke="var(--ink)" stroke-width="3"/><path d="M80 ${y} H860" stroke="var(--rule)" stroke-width="2"/>` + T(62, y + 8, l, 'text-anchor="end"')).join('')
+      + T(860, 520, xl, 'text-anchor="end"') + `<text x="0" y="235" transform="rotate(-90 0 235)" text-anchor="middle" font-family="Bai Jamjuree" font-weight="600" font-size="24" fill="var(--ink)">${yl}</text>`;
+    const lab = (x, y, txt, col) => `<text x="${x}" y="${y}" font-family="Bai Jamjuree" font-weight="700" font-size="28" fill="${col}">${txt}</text>`;
+    document.querySelectorAll('svg.exg-hi').forEach(svg => {
+      const X = t => 80 + t * 97.5, Y = c => 450 - c * 220;
+      let g = frame([0, 1, 2, 3, 4, 5, 6, 7, 8].map(t => [X(t), t]), [0, 0.4, 0.8, 1.2, 1.6].map(c => [Y(c), c.toFixed(1)]), 'เวลา (นาที)', 'ความเข้มข้น (mol/L)');
+      g += `<path d="M${X(0)} ${Y(0)} C${X(1.4)} ${Y(1.15)}, ${X(3.4)} ${Y(1.58)}, ${X(5)} ${Y(1.6)} H${X(8)}" fill="none" stroke="var(--pink-ink)" stroke-width="7" stroke-linecap="round"/>` + lab(X(8) + 10, Y(1.6) + 9, 'HI', 'var(--pink-ink)');
+      if (svg.dataset.ans) g += `<g data-step="1" class="trigger"><path d="M${X(0)} ${Y(1.0)} C${X(1.4)} ${Y(0.42)}, ${X(3.4)} ${Y(0.21)}, ${X(5)} ${Y(0.2)} H${X(8)}" fill="none" stroke="var(--teal-ink)" stroke-width="7" stroke-linecap="round"/>` + lab(X(8) + 10, Y(0.2) + 9, 'H₂, I₂', 'var(--teal-ink)') + '</g>';
+      svg.innerHTML = g;
+    });
+    document.querySelectorAll('svg.exg-ab').forEach(svg => {
+      const X = t => 80 + t * 26, Y = c => 450 - c * 85;
+      let g = frame([0, 5, 10, 15, 20, 25, 30].map(t => [X(t), t]), [0, 1, 2, 3, 4].map(c => [Y(c), c.toFixed(1)]), 'เวลา (วินาที)', 'ความเข้มข้น (mol/L)');
+      g += `<path d="M${X(15)} 30 V450" stroke="var(--ink-soft)" stroke-width="3" stroke-dasharray="10 8"/>` + T(X(15), 24, 'ลดอุณหภูมิ', 'text-anchor="middle" fill="var(--pink-ink)" font-weight="700"');
+      g += `<path d="M${X(0)} ${Y(3)} C${X(2)} ${Y(1.8)}, ${X(5)} ${Y(1.05)}, ${X(8)} ${Y(1)} H${X(15)} C${X(16.5)} ${Y(1.3)}, ${X(19.5)} ${Y(1.49)}, ${X(23)} ${Y(1.5)} H${X(30)}" fill="none" stroke="#2f6db5" stroke-width="7" stroke-linecap="round"/>` + lab(X(30) + 10, Y(1.5) + 9, 'A', '#2f6db5');
+      g += `<path d="M${X(0)} ${Y(0)} C${X(2)} ${Y(2.4)}, ${X(5)} ${Y(3.9)}, ${X(8)} ${Y(4)} H${X(15)} C${X(16.5)} ${Y(3.4)}, ${X(19.5)} ${Y(3.02)}, ${X(23)} ${Y(3)} H${X(30)}" fill="none" stroke="var(--teal-ink)" stroke-width="7" stroke-linecap="round"/>` + lab(X(30) + 10, Y(3) + 9, 'B', 'var(--teal-ink)');
+      svg.innerHTML = g;
+    });
+  })();
+
+  /* ---------- presenter mode (P) ----------
+     Window 1 = audience (put it on the TV, F for full screen). P opens window 2 = presenter view for the laptop:
+     slide list (left), the live current slide (centre, labs work here), what the next click shows (right).
+     The two windows stay in step by posting {cur, step, theme} to each other (works from file:// too). */
+  let presWin = null;
+  function broadcast() {
+    if (LAB) return;
+    if (PRES.on && window.opener && !PRES.synced) return;   // a new presenter window waits for the audience window's position first
+    const msg = { eq: 'state', cur, step, theme: root.hasAttribute('data-theme') ? 'dim' : 'lit' };
+    try { const w = PRES.on ? window.opener : (presWin && !presWin.closed ? presWin : null); if (w) w.postMessage(msg, '*'); } catch (e) {}
+  }
+  /* Lab / simulation clicks are mirrored too: a click on an .interactive element is posted to the other window as the
+     element's position in the slide (child-index path) and replayed there, so both windows run the same handlers
+     (drops in the tubes, syringe push/pull, bath temperature, Haber buttons ...). The plunger drag is sent as its end value. */
+  let replaying = false;
+  const pathOf = el => { const p = []; for (let n = el; n && n !== slides[cur]; n = n.parentElement) { if (!n.parentElement) return null; p.unshift([...n.parentElement.children].indexOf(n)); } return p; };
+  const byPath = p => { let n = slides[cur]; for (const i of p) { n = n && n.children[i]; } return n || null; };
+  function otherWindow() { return PRES.on ? window.opener : (presWin && !presWin.closed ? presWin : null); }
+  function mirror(msg) {
+    if (replaying || (PRES.on && window.opener && !PRES.synced)) return;
+    try { const w = otherWindow(); if (w) w.postMessage(Object.assign({ eq: 'act', cur }, msg), '*'); } catch (err) {}
+  }
+  addEventListener('click', e => {
+    if (replaying || !e.isTrusted) return;
+    const t = e.target; if (!(t instanceof Element) || !t.closest('.interactive') || !slides[cur].contains(t)) return;
+    const p = pathOf(t); if (p) mirror({ kind: 'click', path: p });
+  }, true);
+  addEventListener('message', e => {
+    const d = e.data; if (!d || d.eq !== 'act') return;
+    if (e.source !== otherWindow() || d.cur !== cur) return;
+    if (d.kind === 'click') {
+      const el = byPath(d.path); if (!el) return;
+      replaying = true;
+      try { el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); } finally { replaying = false; }
+    } else if (d.kind === 'syr' && typeof SyrSim !== 'undefined' && SyrSim.setV) { SyrSim.setV(d.v); }
+  });
+
+  addEventListener('message', e => {
+    const d = e.data; if (!d || !d.eq) return;
+    if (e.source !== (PRES.on ? window.opener : presWin)) return;
+    if (d.eq === 'hello') { broadcast(); return; }
+    if (d.eq === 'state') {
+      PRES.synced = true;
+      cur = Math.max(0, Math.min(slides.length - 1, d.cur | 0)); step = Math.max(0, Math.min(steps[cur], d.step | 0));
+      if ((d.theme === 'dim') !== root.hasAttribute('data-theme')) setTheme(d.theme);
+      render(true);
+    }
+  });
+
+  async function openPresenter() {
+    if (PRES.on) return;
+    if (presWin && !presWin.closed) { presWin.focus(); return; }
+    presWin = window.open(location.href.split('#')[0].split('?')[0] + '?presenter', 'eq-presenter', 'popup,width=1500,height=860');
+    if (!presWin) { alert('เบราว์เซอร์บล็อกหน้าต่างป๊อปอัป — อนุญาตป๊อปอัปสำหรับไฟล์นี้ แล้วกด P อีกครั้ง'); return; }
+    // best effort with two screens: presenter view on the laptop panel, this (audience) window full screen on the other screen
+    try {
+      if (window.getScreenDetails) {
+        const d = await getScreenDetails();
+        if (d.screens.length > 1) {
+          const lap = d.screens.find(x => x.isInternal) || d.screens.find(x => x.isPrimary) || d.screens[0];
+          const tv = d.screens.find(x => x !== lap);
+          presWin.moveTo(lap.availLeft, lap.availTop); presWin.resizeTo(lap.availWidth, lap.availHeight);
+          if (d.currentScreen === lap) await document.documentElement.requestFullscreen({ screen: tv });
+        }
+      }
+    } catch (e) {}
+  }
+
+  // a static copy of one slide, shown with steps up to `upTo`, scaled into a w×h box
+  function slideCopy(sl, upTo, w, mark) {
+    const c = sl.cloneNode(true);
+    c.removeAttribute('id'); c.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    c.classList.remove('before'); c.classList.add('active');
+    c.querySelectorAll('[data-step]').forEach(x => { x.classList.toggle('shown', +x.dataset.step <= upTo); if (mark && +x.dataset.step === upTo) x.classList.add('pnew'); });
+    const box = document.createElement('div'); box.className = 'pthumb'; box.style.width = w + 'px'; box.style.height = (w * 9 / 16) + 'px';
+    const inner = document.createElement('div'); inner.className = 'pthumb-in'; inner.style.transform = 'scale(' + (w / 1920) + ')';
+    inner.appendChild(c); box.appendChild(inner);
+    return box;
+  }
+
+  function enterPresenter() {
+    if (PRES.on) return; PRES.on = true;
+    document.body.classList.add('presenter');
+    const vp = document.querySelector('.viewport');
+    const mk = (tag, id, cls) => { const x = document.createElement(tag); if (id) x.id = id; if (cls) x.className = cls; return x; };
+    const list = mk('div', 'plist'), center = mk('div', 'pcenter'), right = mk('div', 'pright'), bar = mk('div', 'pbar');
+    center.appendChild(stage); vp.append(list, center, right, bar);
+    PRES.center = center; PRES.list = list; PRES.pw = () => Math.max(140, Math.min(right.clientWidth - 40, (right.clientHeight - 250) / 2 * 16 / 9)); PRES.tw = Math.max(100, list.clientWidth - 36);
+
+    // slide list with lazily-made thumbnails, grouped by the chapter dividers
+    const io = new IntersectionObserver(es => es.forEach(en => {
+      if (!en.isIntersecting) return; io.unobserve(en.target);
+      const slot = en.target.querySelector('.pslot'); slot.replaceWith(slideCopy(slides[+en.target.dataset.i], Infinity, PRES.tw));
+    }), { root: list, rootMargin: '300px' });
+    PRES.items = slides.map((sl, i) => {
+      if (sl.dataset.chapter) { const h = mk('div', '', 'phead'); h.textContent = sl.dataset.chapter; list.appendChild(h); }
+      const b = mk('button', '', 'pitem'); b.type = 'button'; b.dataset.i = i;
+      b.title = sl.dataset.title || '';
+      b.innerHTML = '<b>' + (i + 1) + '</b><span class="pslot pthumb" style="width:' + PRES.tw + 'px;height:' + Math.round(PRES.tw * 9 / 16) + 'px"></span>';
+      b.addEventListener('click', () => go(i));
+      list.appendChild(b); io.observe(b);
+      return b;
+    });
+
+    // right: what the next click will show
+    right.innerHTML = '<h3>คลิกถัดไปจะขึ้น</h3><div class="pnext" id="pnextbox"></div><p id="pnextlabel"></p><h3 class="pfull">สไลด์นี้ทั้งหมด (ครบทุกขั้น)</h3><div class="pnext" id="pfullbox"></div><p id="pfulllabel"></p>';
+    PRES.nextBox = right.querySelector('#pnextbox'); PRES.nextLabel = right.querySelector('#pnextlabel'); PRES.fullBox = right.querySelector('#pfullbox'); PRES.fullLabel = right.querySelector('#pfulllabel');
+
+    // bottom bar: timer, position, prev / next
+    bar.innerHTML = '<span class="ptime" id="ptime" title="คลิกเพื่อเริ่มจับเวลาใหม่">00:00</span><span class="pclock" id="pclock" title="เวลาปัจจุบัน"><small>เวลา</small><span></span></span><span class="pinfo" id="pinfo"></span>'
+      + '<button class="pbtn" type="button" id="pprev">← ย้อน</button><button class="pbtn primary" type="button" id="pnext">ไปต่อ →</button>';
+    PRES.info = bar.querySelector('#pinfo');
+    bar.querySelector('#pprev').addEventListener('click', e => { e.stopPropagation(); prev(); e.currentTarget.blur(); });
+    bar.querySelector('#pnext').addEventListener('click', e => { e.stopPropagation(); next(); e.currentTarget.blur(); });
+    let t0 = Date.now(); const tEl = bar.querySelector('#ptime');
+    tEl.addEventListener('click', () => { t0 = Date.now(); });
+    setInterval(() => { const t = Math.floor((Date.now() - t0) / 1000); tEl.textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }, 500);
+
+    // wall clock (24 h, device time) so the teacher can see how close the period is to ending
+    const cEl = bar.querySelector('#pclock span');
+    const tick = () => { const d = new Date(); cEl.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    tick(); setInterval(tick, 1000);
+
+    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => { fit(); onRender(); }); ro.observe(center); ro.observe(right); }
+    fit();
+    if (window.opener) { try { window.opener.postMessage({ eq: 'hello' }, '*'); } catch (e) {} }
+  }
+
+  function onRender() {
+    if (!PRES.on) return;
+    PRES.items.forEach((it, i) => it.classList.toggle('on', i === cur));
+    PRES.items[cur].scrollIntoView({ block: 'nearest' });
+    PRES.info.textContent = 'สไลด์ ' + (cur + 1) + ' / ' + slides.length + ' · ขั้น ' + step + ' / ' + steps[cur];
+    PRES.fullBox.innerHTML = ''; PRES.fullBox.appendChild(slideCopy(slides[cur], Infinity, PRES.pw()));
+    PRES.fullLabel.textContent = 'สไลด์ ' + (cur + 1) + ' · ' + (slides[cur].dataset.title || '');
+    PRES.nextBox.innerHTML = '';
+    if (step < steps[cur]) {
+      PRES.nextBox.appendChild(slideCopy(slides[cur], step + 1, PRES.pw(), true));
+      PRES.nextLabel.textContent = 'ขั้นที่ ' + (step + 1) + ' / ' + steps[cur] + ' ของสไลด์นี้ · กรอบประสีชมพู = ส่วนที่จะขึ้น';
+    } else if (cur < slides.length - 1) {
+      PRES.nextBox.appendChild(slideCopy(slides[cur + 1], 0, PRES.pw()));
+      PRES.nextLabel.textContent = 'สไลด์ ' + (cur + 2) + ' · ' + (slides[cur + 1].dataset.title || '');
+    } else {
+      PRES.nextLabel.textContent = 'สไลด์สุดท้ายแล้ว';
+    }
+  }
+
+  /* ---------- start ---------- */
+  window.eqPresenter = { open: openPresenter, enter: enterPresenter };   // also usable from the browser console
+  if (window.name === 'eq-presenter' || /[?&]presenter/.test(location.search)) enterPresenter();
+  const h = parseInt(location.hash.slice(1), 10);
+  if (h > 0) cur = Math.min(slides.length - 1, h - 1);
+  if (/[?&]reveal/.test(location.search)) { step = steps[cur]; root.classList.add("preview"); }   // preview a slide fully built
+  render();
+})();
+</script>
+</body>
+</html>
